@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>格緻旅行社新版官網</title>
+<meta name="claude:search" content="格緻旅行社 S.H. Tours 的新版官網設計稿，繁體中文團體旅遊網站，精品雜誌風格、平價售價。白底細線頁首，選單分歐洲、美洲、亞洲與主題旅遊；首頁有滿版淡入淡出大圖與搜尋列、特價快訊跑馬燈、編號的目的地大圖、本月焦點、精選行程、橫向跑動的行程橫幅、近期出團表、節慶檔期、會員專區與付款方式。行程內頁有滿版主圖、設計理念、逐日行程與照片框、餐食住宿一覽、出團日期卷軸與線上報名；另有會員中心、收藏行程、招標網與領隊通、後台管理。午夜深藍、香檳金與象牙白。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Sans+TC:wght@300;400;500;700;900&family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/mag.css">
+</head>
+<body>
+<a class="skip" href="#app">跳至主要內容</a>
+
+<header class="hd" id="hd">
+  <div class="hd-in">
+    <a class="hd-brand" href="#home" aria-label="格緻旅行社 首頁"><img src="img/gezhi-logo.png" width="673" height="126" alt="格緻旅行社 SH"></a>
+    <nav class="hd-nav" id="mainnav" aria-label="主選單"><ul id="mainnav-list"></ul></nav>
+    <div class="hd-tools">
+      <button class="hd-ic" id="hd-search-btn" type="button" aria-label="搜尋行程" aria-expanded="false" aria-controls="quick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+      <a class="hd-ic hd-fav" href="#member" data-mtab="fav" aria-label="我的收藏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3S4 15.4 4 9.6A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 8 2.2c0 5.8-8 10.7-8 10.7Z"/></svg><i class="num" id="fav-n" hidden>0</i></a>
+      <a class="hd-mem" href="#member" data-mtab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1-4 4-5.8 7.5-5.8s6.5 1.8 7.5 5.8"/></svg><span id="mem-label">會員登入</span></a>
+      <a class="btn btn-red hd-book" href="#booking">線上報名</a>
+      <button class="hd-burger" id="nav-toggle" type="button" aria-expanded="false" aria-controls="mainnav"><span></span><span></span><b class="sr">選單</b></button>
+    </div>
+  </div>
+  <form class="hd-search" id="quick" role="search" hidden>
+    <div class="wrap hd-search-in">
+      <label class="sr" for="quick-q">搜尋行程</label>
+      <input id="quick-q" type="search" placeholder="想去哪裡？試試「瑞士」「黃石」「極光」或行程代碼">
+      <button class="btn btn-primary" type="submit">搜尋</button>
+    </div>
+  </form>
+</header>
+
+<main id="app">
+
+<!-- ============ 首頁 ============ -->
+<section class="view" data-view="home">
+  <h1 class="sr">格緻旅行社 S.H. Tours</h1>
+
+  <div class="tk" id="marquee" hidden>
+    <span class="tk-label" id="mq-label">特價團快訊</span>
+    <div class="tk-view" aria-label="特價團期，持續捲動"><div class="mq-move" id="mq-move"></div></div>
+    <a class="tk-all" href="#departures" data-sale>全部特價團</a>
+    <button class="tk-btn" id="mq-toggle" type="button" aria-pressed="false">暫停</button>
+  </div>
+
+  <div class="hero" id="slider-wrap">
+    <a class="coinbar" id="coinbar" href="#encore" aria-label="安可幣：介紹一位朋友，您賺 3,000 安可幣，朋友賺 NT$3,000 現金；別家旅行社的團也能抵。看安可幣說明"><span class="coinbar-move" id="coinbar-move" aria-hidden="true"></span></a>
+    <div class="slider" id="slider" tabindex="0" aria-label="最新企劃輪播，可用左右方向鍵或左右滑動切換"></div>
+    <div class="fx" id="fx" aria-hidden="true"></div>
+    <div class="hero-rail" aria-label="追蹤格緻"><span>FOLLOW US</span><i></i><div data-social-icons></div></div>
+    <div class="hero-ctl">
+      <div class="sl-dots" id="sl-dots"></div>
+      <button class="hero-btn" id="sl-prev" type="button" aria-label="上一張">←</button>
+      <button class="hero-btn" id="sl-next" type="button" aria-label="下一張">→</button>
+      <button class="hero-btn txt" id="sl-toggle" type="button" aria-pressed="false">暫停</button>
+    </div>
+    <form class="finder" id="search" role="search" aria-label="找行程">
+      <label for="sr-dest"><span>目的地</span><select id="sr-dest"></select></label>
+      <label for="sr-month"><span>出發月份</span><select id="sr-month"></select></label>
+      <label for="sr-q" class="grow"><span>關鍵字</span><input id="sr-q" type="search" placeholder="城市、景點或行程代碼"></label>
+      <button class="btn btn-red" type="submit">找行程</button>
+    </form>
+  </div>
+  <div class="hot wrap" id="sr-hot"></div>
+
+  <section class="sec wrap" aria-labelledby="h-dest">
+    <header class="sh"><p class="sh-en">Destinations</p><h2 id="h-dest">依目的地找行程</h2><p class="sh-side">歐洲、美洲、亞洲、中東與非洲，往下再分國家與線別。</p><a class="more" href="#tours" data-reset>全部行程</a></header>
+    <div class="dest" id="home-regions"></div>
+  </section>
+
+  <section class="sec wrap" aria-labelledby="h-pick">
+    <header class="sh"><p class="sh-en">Selected Journeys</p><h2 id="h-pick">精選行程</h2><p class="sh-side">雜誌般的旅程，平實的價格。售價都寫在卡片上。</p><a class="more" href="#tours" data-reset>全部行程</a></header>
+    <div class="f-chips" id="home-tabs" role="group" aria-label="依地區看精選行程"></div>
+    <div class="cards" id="home-tours"></div>
+  </section>
+
+  <section class="run" aria-label="現正熱賣的行程，橫向跑動">
+    <p class="run-word" aria-hidden="true"><span>Hello Beautiful World · Europe · Americas · Asia · </span><span>Hello Beautiful World · Europe · Americas · Asia · </span></p>
+    <div class="run-view" id="home-run"></div>
+    <div class="wrap run-foot"><p>滑鼠移到橫幅上會停下來，方便慢慢看。</p><button class="run-btn" id="run-toggle" type="button" aria-pressed="false">暫停橫幅</button></div>
+  </section>
+
+  <section class="sec tone" aria-labelledby="h-gates">
+    <div class="wrap">
+      <header class="sh"><p class="sh-en">Explore</p><h2 id="h-gates">其他入口</h2><p class="sh-side">想找什麼直接點，快速頁面在這裡</p></header>
+      <nav class="gates" aria-label="網站各分頁入口">
+        <a class="gate" href="#departures"><i>DEPARTURES</i><b>出團情報表</b><span>所有團期的日期、售價與成團狀態。</span><em>看團期</em></a>
+        <a class="gate" href="#themes"><i>THEMES</i><b>主題旅遊</b><span>Uncle B、國家公園、賞楓、極光等主題與產品線。</span><em>看主題</em></a>
+        <a class="gate" href="#extend"><i>STAY ON</i><b>延回續玩</b><span>跟完團還不想回來？每一團都可以延後回程，留在當地繼續玩。</span><em>看怎麼延回</em></a>
+        <a class="gate" href="#member"><i>MEMBERS</i><b>會員中心</b><span>收藏行程、查報名紀錄與行前資料。</span><em>登入／加入</em></a>
+        <a class="gate" href="#encore"><i>ENCORE COIN</i><b>安可幣</b><span>介紹一位朋友，您賺 3,000 安可幣，朋友賺 NT$3,000 現金。</span><em>看安可幣</em></a>
+        <a class="gate" href="#custom"><i>TAILOR-MADE</i><b>客製包團</b><span>親友、企業與學校，依日期、人數與預算規劃。</span><em>提出需求</em></a>
+        <a class="gate" href="#flights"><i>FLIGHTS</i><b>機票採購・預訂</b><span>個人、團體與機關的機票需求。</span><em>問機票</em></a>
+        <a class="gate" href="#tenders"><i>TENDERS</i><b>招標網・領隊通</b><span>機關學校專案、得標紀錄與領隊通。</span><em>看專案</em></a>
+      </nav>
+    </div>
+  </section>
+</section>
+
+<!-- ============ 行程列表（地區／線別／搜尋） ============ -->
+<section class="view" data-view="list" hidden><div id="list-root"></div></section>
+
+<!-- ============ 產品線／主題 ============ -->
+<section class="view" data-view="series" hidden><div id="series-root"></div></section>
+
+<!-- ============ 行程內頁 ============ -->
+<section class="view" data-view="tour" hidden><div id="tour-root"></div></section>
+
+<!-- ============ 主題旅遊（主題與產品線、連假出團、本月焦點） ============ -->
+<section class="view" data-view="themes" hidden>
+  <header class="lh"><div class="wrap lh-in"><p class="crumb"><a href="#home">首頁</a> › 主題旅遊</p><p class="lh-en">Themes &amp; Features</p><h1>主題旅遊</h1><p class="lh-sub">主題與產品線、連假出團、本月焦點，都從這一頁進去。</p></div></header>
+  <section class="sec" aria-labelledby="h-theme">
+    <div class="wrap two-up">
+      <div>
+        <header class="sh"><p class="sh-en">Themes</p><h2 id="h-theme">主題旅遊・產品線</h2></header>
+        <div class="themes" id="home-series"></div>
+      </div>
+      <div id="home-fest-sec">
+        <header class="sh"><p class="sh-en">Holiday Calendar</p><h2>連假・寒暑假出團</h2></header>
+        <div class="fests" id="home-fest"></div>
+      </div>
+    </div>
+  </section>
+  <section class="sec tone" aria-labelledby="h-news">
+    <div class="wrap">
+      <header class="sh"><p class="sh-en">What’s New</p><h2 id="h-news">本月焦點</h2><p class="sh-issue num" id="news-issue"></p></header>
+      <div class="news" id="home-news"></div>
+    </div>
+  </section>
+</section>
+
+<!-- ============ 出團情報表 ============ -->
+<section class="view" data-view="departures" hidden>
+  <div class="page-head wrap">
+    <p class="crumb"><a href="#home">首頁</a> › 出團情報表</p>
+    <h1>出團情報表</h1>
+    <p>先選出團月份，再選區域與線別，下面就是那個月所有的團。已成團的團期會標綠色。</p>
+  </div>
+  <div class="wrap">
+    <div class="db-panel" id="db-panel">
+      <div class="db-row"><span class="db-label">出團月份</span><div class="db-tabs months" id="db-months" role="group" aria-label="出團月份"></div></div>
+      <div class="db-row"><span class="db-label">旅遊區域</span><div class="db-tabs" id="db-regions" role="group" aria-label="旅遊區域"></div></div>
+      <div class="db-row" id="db-seasons-row"><span class="db-label">節慶檔期</span><div class="db-tabs seasons" id="db-seasons" role="group" aria-label="節慶檔期"></div></div>
+      <div class="db-row" id="db-lines-row" hidden><span class="db-label">線別</span><div class="db-tabs" id="db-lines" role="group" aria-label="線別"></div></div>
+      <div class="db-row"><span class="db-label">出團狀態</span><div class="db-tabs" id="db-status" role="group" aria-label="出團狀態"></div></div>
+      <div class="db-row"><label class="db-label" for="db-q">關鍵字</label><div class="db-find"><input id="db-q" type="search" placeholder="行程名稱、團號或航空公司"><button class="btn btn-outline btn-sm" type="button" id="db-clear">清除條件</button></div></div>
+    </div>
+    <ul class="legend legend-top" aria-label="出團狀態說明">
+      <li class="legend-t">狀態說明</li>
+      <li><span class="pill st-go">已成團</span>確定出發</li>
+      <li><span class="pill st-open">報名收訂中</span>開放報名，尚未成團</li>
+      <li><span class="pill st-few">即將額滿</span>剩餘機位不多</li>
+      <li><span class="pill st-plan">預排團期</span>已排日期，開放登記</li>
+      <li><span class="pill st-wait">候補</span>登記後由專員通知</li>
+      <li><span class="pill st-full">額滿</span>已截止</li>
+    </ul>
+    <p class="result-note" id="board-count" aria-live="polite"></p>
+    <div class="table-wrap"><table class="board" id="board"></table></div>
+  </div>
+</section>
+
+<!-- ============ 線上報名與付款 ============ -->
+<section class="view" data-view="admin" hidden>
+  <div class="page-head wrap">
+    <p class="crumb"><a href="#home">回前台首頁</a> › 後台管理</p>
+    <p class="eyebrow">BACK OFFICE</p>
+    <h1>後台管理</h1>
+    <p id="adm-status"></p>
+  </div>
+  <div class="wrap adm" id="adm">
+    <div class="adm-tabs" id="adm-tabs" role="group" aria-label="後台分頁" hidden></div>
+    <div id="adm-body" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="view" data-view="booking" hidden>
+  <div class="page-head wrap">
+    <p class="crumb"><a href="#home">首頁</a> › 線上報名</p>
+    <p class="eyebrow">BOOK &amp; PAY</p>
+    <h1>線上報名與付款</h1>
+    <p>選團期、填聯絡人、選付款方式，三步完成。</p>
+  </div>
+  <div class="wrap checkout">
+    <form id="bk-form" class="checkout-main" novalidate>
+      <fieldset class="step">
+        <legend><span class="step-n">1</span>選擇團期與人數</legend>
+        <div class="field-grid">
+          <label for="bk-tour">行程<select id="bk-tour"></select></label>
+          <label for="bk-date">出發日期<select id="bk-date"></select></label>
+          <label for="bk-pax">報名人數<select id="bk-pax"></select></label>
+          <label for="bk-room">房型需求<select id="bk-room"><option>兩人一室</option><option>單人房（需補差額）</option><option>三人房</option><option>請專員建議</option></select></label>
+        </div>
+      </fieldset>
+      <fieldset class="step">
+        <legend><span class="step-n">2</span>聯絡人資料</legend>
+        <div class="field-grid">
+          <label for="bk-name">姓名 <i>必填</i><input id="bk-name" type="text" autocomplete="name"><span class="err" id="bk-name-err"></span></label>
+          <label for="bk-phone">手機 <i>必填</i><input id="bk-phone" type="tel" autocomplete="tel" placeholder="09xx-xxx-xxx"><span class="err" id="bk-phone-err"></span></label>
+          <label for="bk-email">Email<input id="bk-email" type="email" autocomplete="email"><span class="err" id="bk-email-err"></span></label>
+          <label for="bk-line">LINE ID<input id="bk-line" type="text" placeholder="方便專員用 LINE 聯絡"></label>
+          <label class="check span-2" for="bk-honey"><input type="checkbox" id="bk-honey"><span>這是我們的蜜月旅行（出發時準備紅酒與神秘小禮物）<a href="#s-honeymoon">看蜜月專區</a></span></label>
+          <label for="bk-extend" class="span-2">延回續玩（選填）<input id="bk-extend" type="text" placeholder="團體行程結束後想多留幾天？例如：在巴黎多留 5 天"></label>
+          <label for="bk-ref">介紹人姓名<input id="bk-ref" type="text" placeholder="第一次參加格緻的團才需要填"></label>
+          <label for="bk-refphone">介紹人手機<input id="bk-refphone" type="tel" placeholder="方便核對介紹人"></label>
+          <p class="fine span-2 enc-hint">有老朋友介紹您來：填上介紹人，出團時由領隊請您簽名核對，您現省 NT$3,000 團費，介紹人賺 3,000 安可幣。<a href="#encore">看安可幣怎麼算</a></p>
+          <label for="bk-note" class="span-2">其他需求<textarea id="bk-note" rows="3" placeholder="飲食、同行親友、想加住的城市…"></textarea></label>
+        </div>
+        <p class="fine">這裡不需要填護照號碼。旅客護照資料由專員另外向您確認。</p>
+      </fieldset>
+      <fieldset class="step">
+        <legend><span class="step-n">3</span>付款方式</legend>
+        <div class="seg" role="radiogroup" aria-label="付款金額">
+          <label><input type="radio" name="bk-amount" id="bk-amount-deposit" value="deposit" checked><span>先付訂金</span></label>
+          <label><input type="radio" name="bk-amount" id="bk-amount-full" value="full"><span>一次付清團費</span></label>
+        </div>
+        <div class="pay-grid" role="radiogroup" aria-label="付款方式">
+          <label class="pay"><input type="radio" name="bk-method" id="bk-method-card" value="card" checked>
+            <span class="pay-body"><b>信用卡</b><small>Visa・Mastercard・JCB，可分期</small></span></label>
+          <label class="pay"><input type="radio" name="bk-method" id="bk-method-linepay" value="linepay">
+            <span class="pay-body"><b class="linepay">LINE Pay</b><small>開啟 LINE 完成付款</small></span></label>
+          <label class="pay"><input type="radio" name="bk-method" id="bk-method-atm" value="atm">
+            <span class="pay-body"><b>網路 ATM／虛擬帳號</b><small>取得專屬帳號後轉帳</small></span></label>
+          <label class="pay"><input type="radio" name="bk-method" id="bk-method-wallet" value="wallet">
+            <span class="pay-body"><b>Apple Pay／Google Pay</b><small>手機感應付款</small></span></label>
+        </div>
+        <label for="bk-inst" id="bk-inst-wrap" class="inline-field">分期期數<select id="bk-inst"><option value="1">一次付清</option><option value="3">3 期</option><option value="6">6 期</option><option value="12">12 期</option></select></label>
+        <ul class="paylogos sm" data-paylogos></ul>
+        <p class="fine">卡號不會在本站輸入。按下付款後，會轉到金流商的加密付款頁完成刷卡或 LINE Pay。</p>
+        <label class="check" for="bk-agree"><input type="checkbox" id="bk-agree"><span>我已閱讀行程內容與報名須知，並同意依國外旅遊定型化契約辦理。</span></label>
+        <span class="err" id="bk-agree-err"></span>
+      </fieldset>
+      <button class="btn btn-primary btn-lg" type="submit" id="bk-submit">前往付款</button>
+    </form>
+
+    <aside class="summary" aria-live="polite">
+      <h2>報名摘要</h2>
+      <div id="bk-summary"></div>
+      <div class="summary-help">
+        <p>想先問清楚再報名？</p>
+        <a class="btn btn-line btn-block" data-link="line" target="_blank" rel="noopener">LINE 問專員</a>
+        <a class="summary-tel" href="tel:+886225420560">02-2542-0560</a>
+      </div>
+    </aside>
+  </div>
+  <div class="wrap"><div class="result" id="bk-result" hidden tabindex="-1"></div></div>
+  <section class="sec wrap" aria-labelledby="h-flow">
+    <header class="sh"><p class="sh-en">Book &amp; Pay</p><h2 id="h-flow">線上報名，四步完成</h2></header>
+    <ol class="flow">
+      <li><b>選行程</b>從地區、主題或出團情報表找到想去的行程。</li>
+      <li><b>選團期</b>在出團日期卷軸點選日期，確認售價與機位。</li>
+      <li><b>填資料</b>填聯絡人與人數，護照資料由專員另外確認。</li>
+      <li><b>線上付款</b>訂金或全額，付款後收到確認通知。</li>
+    </ol>
+    <div class="paybar"><span class="paybar-t">付款方式</span><ul class="paylogos" data-paylogos></ul></div>
+  </section>
+</section>
+
+<!-- ============ 招標網 ============ -->
+<section class="view" data-view="tenders" hidden>
+  <div class="tender-hero">
+    <img class="hero-img" src="img/stadium.jpg" alt="國際運動賽場情境照片" data-f="10,30,90,88">
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="wrap s-hero-in">
+      <p class="eyebrow on-dark">GOVERNMENT · EDUCATION · INSTITUTIONS</p>
+      <h1>承接一段旅程<br>也承接一份任務</h1>
+      <p class="hero-lead">機關、學校、協會與企業的跨國旅運需求。從服務範圍到公開實績，清楚了解格緻的專案經驗。</p>
+      <div class="btn-row">
+        <a class="btn btn-light" href="#contact" data-inquiry="機關標案／團體專案">洽詢標案專案</a>
+        <button class="btn btn-ghost" type="button" data-scroll="cases">查看 61 件得標紀錄</button>
+        <button class="btn btn-ghost" type="button" data-scroll="leader-link">領隊通</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap section">
+    <div class="sec-head"><div><p class="eyebrow">TENDER &amp; INSTITUTIONAL SERVICES</p><h2>標案承辦服務</h2></div></div>
+    <div class="svc-grid">
+      <article><span class="num">01</span><h3>機關機票採購</h3><p>國外研習、公務差旅與專案訪問，整理多人、多航段機票需求及相關採購條件。</p></article>
+      <article><span class="num">02</span><h3>教育・文化參訪</h3><p>教師研習、學校交流、國際教育旅行與文化訪問，可依需求討論機票、行程、膳宿及交通。</p></article>
+      <article><span class="num">03</span><h3>國際賽事與移地訓練</h3><p>配合代表隊集訓與賽事期間，洽詢團體機票及所需的膳宿、交通安排。</p></article>
+      <article><span class="num">04</span><h3>商務展會與團體專案</h3><p>展會出差、企業訪問與機構團體，依工作期程討論旅運需求。</p></article>
+    </div>
+    <p class="prep"><b>開始洽詢前，可以先準備這些資料</b>標案／專案名稱、預計日期、目的地、人數、服務範圍、規格文件與聯絡窗口。</p>
+  </div>
+
+  <section class="mist" id="cases">
+    <div class="wrap section">
+      <div class="sec-head"><div><p class="eyebrow">CONTRACT AWARDS 2024–2026</p><h2>讓經驗有跡可循</h2></div><p class="sec-side">收錄 2024–2026 年 61 件公開得標紀錄，其中 2026 年 25 件（至 11 月）</p></div>
+      <div class="case-stats" id="case-stats"></div>
+      <form class="filterbar form" id="case-filter">
+        <label for="case-year">紀錄年度<select id="case-year"><option value="all">全部年度</option><option>2026</option><option>2025</option><option>2024</option></select></label>
+        <label for="case-cat">團體類型<select id="case-cat"><option value="all">全部類型</option></select></label>
+        <label for="case-q" class="grow">案件搜尋<input id="case-q" type="search" placeholder="機關、目的地或賽事"></label>
+      </form>
+      <p class="result-note" id="case-count" aria-live="polite"></p>
+      <div class="case-list" id="case-list" tabindex="0" aria-label="得標紀錄清單"></div>
+      <p class="fine">以上為公開得標紀錄摘要，依台灣公司網政府標案欄整理，查閱日期 2026-09-21；不表示機關為本網站背書。實際履約範圍及成果以機關公告、契約與驗收資料為準。</p>
+    </div>
+  </section>
+
+  <section class="leader" id="leader-link">
+    <div class="wrap leader-grid">
+      <div>
+        <p class="eyebrow on-dark">TOUR LEADER LINK</p>
+        <h2>領隊通<br>領隊說一次，全團都收到</h2>
+        <p class="on-dark-text">格緻為出國團體準備的通訊工具。領隊用手機廣播，團員用自己的手機接收，集合時間、注意事項不再靠喊。</p>
+        <ul class="leader-points">
+          <li><b>手機對手機</b>領隊一支手機，就能對整團廣播。</li>
+          <li><b>網頁開啟</b>團員點連結就能加入，不用另外安裝。</li>
+          <li><b>專案團也適用</b>機關參訪、代表隊移訓、學校交流都能用。</li>
+        </ul>
+        <div class="btn-row">
+          <a class="btn btn-light" id="leader-open" target="_blank" rel="noopener">開啟領隊通</a>
+          <a class="btn btn-ghost" href="#contact" data-inquiry="機關標案／團體專案">洽詢團體使用</a>
+        </div>
+        <p class="fine on-dark-fine" id="leader-note"></p>
+      </div>
+      <div class="phones" aria-label="領隊通示意畫面">
+        <div class="phone">
+          <div class="phone-top">領隊端</div>
+          <div class="phone-screen">
+            <p class="ph-status"><span class="live"></span>廣播中・全團 32 人</p>
+            <div class="bubble me">08:30 飯店大廳集合，今天上少女峰，記得帶外套。</div>
+            <div class="bubble me">護照請放隨身包，不要放大行李。</div>
+            <div class="mic" aria-hidden="true"><span></span></div>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="phone-top">團員端</div>
+          <div class="phone-screen">
+            <p class="ph-status">格緻・瑞士 8 日</p>
+            <div class="bubble">08:30 飯店大廳集合，今天上少女峰，記得帶外套。</div>
+            <div class="bubble">護照請放隨身包，不要放大行李。</div>
+            <p class="ph-ack">已收到 ✓</p>
+          </div>
+        </div>
+        <p class="phones-cap">示意畫面</p>
+      </div>
+    </div>
+  </section>
+
+</section>
+
+<!-- ============ 機票 ============ -->
+<section class="view" data-view="flights" hidden>
+  <div class="page-head wrap">
+    <p class="crumb"><a href="#home">首頁</a> › 機票採購・預訂</p>
+    <p class="eyebrow">FLIGHT PROCUREMENT &amp; RESERVATION</p>
+    <h1>合適的航班，讓每一次出發更從容</h1>
+    <p>單程、來回、多航段，以及團體與機關採購需求，由專員協助確認航班選擇、可售票價與票規。</p>
+  </div>
+  <div class="wrap">
+    <div class="trio">
+      <a href="#contact" data-inquiry="機票採購／預訂" class="trio-item"><span class="num">01</span><h3>個人機票預訂</h3><p>個人出行・家庭假期・商務差旅</p><span class="more">提出需求</span></a>
+      <a href="#contact" data-inquiry="機票採購／預訂" class="trio-item"><span class="num">02</span><h3>團體機票採購</h3><p>學校・企業・運動代表隊。提供人數、去回程日期、轉機限制與分批出發需求。</p><span class="more">提出需求</span></a>
+      <a href="#contact" data-inquiry="機關標案／團體專案" class="trio-item"><span class="num">03</span><h3>機關機票採購</h3><p>公務研習・國際參訪・招標需求</p><span class="more">提出需求</span></a>
+    </div>
+    <div class="sec-head"><div><p class="eyebrow">HOW IT WORKS</p><h2>從需求到出票，每一步確認清楚</h2></div></div>
+    <ol class="flow">
+      <li><b>提出需求</b>提供航線、日期、旅客人數與艙等。</li>
+      <li><b>確認方案</b>由專員回覆航班選擇、報價與票規。</li>
+      <li><b>核對預訂</b>確認旅客資料、付款條件與開票期限。</li>
+      <li><b>確認出票</b>依雙方確認安排辦理，核對電子機票。</li>
+    </ol>
+    <p class="fine">本頁為機票需求洽詢入口，沒有即時查價、鎖位或自動出票功能。送出諮詢不等於完成訂位，票價與艙位以專員確認時為準。</p>
+  </div>
+</section>
+
+<!-- ============ 客製 ============ -->
+<section class="view" data-view="custom" hidden>
+  <div class="page-head wrap">
+    <p class="crumb"><a href="#home">首頁</a> › 客製旅遊</p>
+    <p class="eyebrow">TAILOR-MADE JOURNEYS</p>
+    <h1>旅行的樣子，由您決定</h1>
+    <p>依照您的時間、同行夥伴與期待，討論一趟專屬旅程。</p>
+  </div>
+  <div class="wrap">
+    <div class="svc-grid three">
+      <article><h3>親友包團</h3><p>與家人朋友一起出發，依人數、房型與偏好的旅行節奏討論安排。</p></article>
+      <article><h3>企業團體</h3><p>員工旅遊、商務展會或團體交流，依日期、預算與目的協助規劃。</p></article>
+      <article><h3>機關與學校</h3><p>公務研習、教育參訪與海外交流，可提供採購需求進行專案洽詢。</p></article>
+    </div>
+    <div class="sec-head"><div><p class="eyebrow">FOUR STEPS TO YOUR JOURNEY</p><h2>先聊期待，再安排細節</h2></div><a class="btn btn-primary" href="#contact" data-inquiry="客製包團">提出我的旅遊需求</a></div>
+    <ol class="flow">
+      <li><b>告訴我們您的想法</b>目的地、出發日期、人數、天數與預算。</li>
+      <li><b>討論路線與安排</b>依行程重點、住宿與交通需求，討論合適方案。</li>
+      <li><b>確認內容與報價</b>核對費用、服務範圍、付款方式及契約。</li>
+      <li><b>準備安心出發</b>確認最終行程與行前資料，展開您的旅程。</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 關於 ============ -->
+<section class="view" data-view="about" hidden>
+  <div class="page-head wrap">
+    <p class="crumb"><a href="#home">首頁</a> › 關於格緻</p>
+    <p class="eyebrow">OUR STORY · SINCE 1984</p>
+    <h1>從舊金山出發，與世界相遇</h1>
+    <p>深耕旅行，也用心對待每一份跨國旅運的託付。</p>
+  </div>
+  <div class="wrap two-col">
+    <div>
+      <h2>從舊金山的初心，到每一段用心的旅程</h2>
+      <p>格緻的前身，是 1984 年於美國舊金山成立的香格里拉旅行社。從美國入境旅遊開始，我們與來自台灣、香港及東南亞的旅人相遇，也在一次次旅途中，累積對地方與旅人的理解。</p>
+      <p>四十多年來，我們從美國入境旅遊做到歐洲、美洲、亞洲的團體行程，也承接機關與學校的專案旅運。</p>
+      <a class="more" data-link="story" target="_blank" rel="noopener">認識更多格緻的故事</a>
+    </div>
+    <ol class="ub-list plain">
+      <li><b>資訊先寫清楚</b>售價、團期狀態與每日行程都先列出來，再請您決定。</li>
+      <li><b>路線排得順</b>從航班、交通到每天的節奏，依旅人的需求安排。</li>
+      <li><b>出團聯絡不漏接</b>用「領隊通」把集合時間與提醒送到每個人的手機。</li>
+    </ol>
+  </div>
+  <section class="why" aria-labelledby="h-why">
+    <div class="wrap">
+      <header class="sh on-dark"><p class="sh-en">Before You Book</p><h2 id="h-why">報名之前，先讓您看清楚</h2></header>
+      <ol class="why-grid">
+        <li><span class="why-n">01</span><h3>團期狀態公開</h3><p>預排、收訂中、已成團，出團情報表上照實標示，不用打電話才問得到。</p></li>
+        <li><span class="why-n">02</span><h3>售價寫在明處</h3><p>每個出發日的售價、訂金與可售機位都列在頁面上。</p></li>
+        <li><span class="why-n">03</span><h3>每天怎麼走先知道</h3><p>每條行程都有逐日內容、餐食與住宿一覽，出發前就看得到。</p></li>
+        <li><span class="why-n">04</span><h3>領隊說一次，全團收到</h3><p>出團時用「領隊通」，集合時間與提醒直接送到每個人的手機。</p></li>
+      </ol>
+    </div>
+  </section>
+  <div class="wrap section">
+    <div class="sec-head"><div><p class="eyebrow">SOURCES &amp; IMAGE CREDITS</p><h2>資料與圖片來源</h2></div></div>
+    <p class="fine wide">網站照片用於呈現目的地或服務主題，並非格緻實際出團紀錄。目前照片沿用原網站所用的 Unsplash 圖庫影像（大峽谷、馬特宏峰、伊瑟爾特瓦爾德、佛蒙特秋景、猶他大學校園、TQL 球場、卡帕多奇亞、九寨溝、高爾夫、黃石大稜鏡泉、倫敦塔橋、極光）。行程資料整理自格緻旅行社原站與公開標案紀錄；出發團期、費用、名額與各項服務內容請向旅行社確認。</p>
+  </div>
+</section>
+
+<!-- ============ 聯絡 ============ -->
+<section class="view" data-view="contact" hidden>
+  <div class="page-head wrap">
+    <p class="crumb"><a href="#home">首頁</a> › 聯絡我們</p>
+    <p class="eyebrow">LET'S PLAN YOUR JOURNEY</p>
+    <h1>下一站，從一段對話開始</h1>
+    <p>旅遊諮詢、親友包團、機關標案或商務旅運，歡迎與格緻聯絡。</p>
+  </div>
+  <div class="wrap contact-grid">
+    <div class="contact-cards">
+      <a class="c-card" href="tel:+886225420560"><span>電話諮詢</span><b>02-2542-0560</b><small>另線 02-2542-8989</small></a>
+      <a class="c-card line" data-link="line" target="_blank" rel="noopener"><span>LINE 官方帳號</span><b>@109lwjgg</b><small>開啟 LINE，與專員討論旅程</small></a>
+      <a class="c-card" href="mailto:shtravel.1980@gmail.com"><span>電子信箱</span><b>shtravel.1980@gmail.com</b></a>
+      <div class="c-card"><span>服務地址</span><b>台北市中山區長春路78號5樓</b><small>傳真 02-2537-2169</small></div>
+    </div>
+    <form id="inq-form" class="inq" novalidate>
+      <h2>整理您的旅遊需求</h2>
+      <p class="fine">填好後複製，貼到 LINE 或 Email 給專員。內容只在本頁整理，不會自動送出。</p>
+      <div class="field-grid">
+        <label for="inq-type">諮詢類型<select id="inq-type"><option>行程諮詢</option><option>延回續玩</option><option>客製包團</option><option>機關標案／團體專案</option><option>機票採購／預訂</option><option>其他需求</option></select></label>
+        <label for="inq-trip">行程／目的地<input id="inq-trip" type="text"></label>
+        <label for="inq-date">預計出發日期<input id="inq-date" type="text" placeholder="例：2027 年 5 月"></label>
+        <label for="inq-pax">旅遊人數<input id="inq-pax" type="text" inputmode="numeric"></label>
+        <label for="inq-name">聯絡姓名<input id="inq-name" type="text" autocomplete="name"></label>
+        <label for="inq-contact">聯絡電話或 Email<input id="inq-contact" type="text"></label>
+        <label for="inq-note" class="span-2">其他需求<textarea id="inq-note" rows="4"></textarea></label>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" type="submit">複製需求</button>
+        <a class="btn btn-line" data-link="line" target="_blank" rel="noopener">開啟 LINE 貼上</a>
+      </div>
+      <p class="copied" id="inq-msg" role="status"></p>
+    </form>
+  </div>
+  <section class="sec wrap" aria-labelledby="h-social">
+    <header class="sh"><p class="sh-en">Follow Us</p><h2 id="h-social">追蹤格緻</h2><p class="sh-side">LINE、Instagram、Threads、YouTube、TikTok 與 Facebook。</p></header>
+    <div class="social-grid" data-social></div>
+  </section>
+</section>
+
+<!-- ============ 延回續玩 ============ -->
+<section class="view" data-view="extend" hidden>
+  <header class="lh"><div class="wrap lh-in"><p class="crumb"><a href="#home">首頁</a> › 延回續玩</p><p class="lh-en">Stay On</p><h1>延回續玩</h1><p class="lh-sub">跟完團還不想回來？格緻的每一團都可以延後回程：團體行程結束後，您留在當地繼續玩。</p></div></header>
+
+  <section class="sec wrap" aria-labelledby="h-ext-diff">
+    <header class="sh"><p class="sh-en">The Difference</p><h2 id="h-ext-diff">團回來了，您可以不用一起回來</h2></header>
+    <div class="ext-vs">
+      <div class="ext-col"><p class="ext-tag">一般的團體行程</p><h3>全團同一天回台</h3><p>八天、十天走完，不管還想不想多待，都得跟著團一起搭機回來。</p></div>
+      <div class="ext-col is-gz"><p class="ext-tag">格緻的團體行程</p><h3>行程結束，您可以留下來</h3><p>想多留幾天，先告訴我們天數，我們把您的回程往後排。團體行程照常走完，結束後您留在當地。</p></div>
+    </div>
+  </section>
+
+  <section class="ext-how" aria-labelledby="h-ext-how">
+    <div class="wrap">
+      <header class="sh on-dark"><p class="sh-en">How It Works</p><h2 id="h-ext-how">怎麼延回</h2><p class="sh-side">每一團都可以，只要提早說。</p></header>
+      <ol class="enc-steps">
+        <li><b>報名時告訴我們</b>想多留幾天、想留在哪個城市，越早說越好安排。</li>
+        <li><b>我們安排您的回程</b>延回的天數、回程班機與費用，由專員依您的日期另外報給您。</li>
+        <li><b>團體行程結束，您留下來</b>行程照原訂走完；結束後其他團員回台，您繼續您的旅行。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec wrap" aria-labelledby="h-ext-ways">
+    <header class="sh"><p class="sh-en">After the Tour</p><h2 id="h-ext-ways">留下來之後，兩種玩法</h2></header>
+    <div class="ext-ways">
+      <article class="ext-way"><p class="ext-n num">01</p><h3>接上歐洲循環巴士，再走一圈</h3><p>格緻與 Trip2EU 合作。它的循環巴士每條路線六到七天、每週出發，一個人也成行；30 多個城市可以自由上下車，想搭幾天就搭幾天，也能換到另一條線，車上有中文導遊。</p>
+        <ul class="chips ext-lines" aria-label="Trip2EU 循環路線"><li>荷比德法</li><li>義大利・法南</li><li>東歐・瑞士</li><li>西班牙・葡萄牙</li><li>英國・蘇格蘭</li><li>義大利</li><li>北歐三國</li><li>南法・西班牙</li><li>巴爾幹</li><li>瑞士</li><li>冰島</li></ul>
+        <p class="fine">路線與班期以 Trip2EU 公布為準（資料取自 Trip2EU 中文站，2026 年 12 月）。要接哪一段，透過格緻安排就可以。</p>
+        <div class="btn-row"><a class="btn btn-outline" href="#s-sic">看 11 條循環路線</a><a class="btn btn-outline" href="https://hk.trip2eu.com/" target="_blank" rel="noopener">Trip2EU 網站</a></div></article>
+      <article class="ext-way"><p class="ext-n num">02</p><h3>自己走，慢慢玩</h3><p>留在最後一站，或自己訂火車、住宿到處走。需要機票、住宿的話，也可以請格緻代訂。</p><div class="btn-row"><a class="btn btn-outline" href="#s-fit">看自由行・機加酒</a></div></article>
+    </div>
+    <div class="btn-row enc-cta"><a class="btn btn-primary" href="#departures">看出團情報表</a><a class="btn btn-line" data-link="line" href="#contact" target="_blank" rel="noopener">LINE 問延回</a><a class="btn btn-outline" href="#contact" data-inquiry="延回續玩">留言詢問</a></div>
+  </section>
+</section>
+
+<!-- ============ 安可幣（含跟團集章） ============ -->
+<section class="view" data-view="encore" hidden>
+  <header class="lh"><div class="wrap lh-in"><p class="crumb"><a href="#home">首頁</a> › <a href="#member">會員</a> › 安可幣</p><p class="lh-en">Encore Coin</p><h1>安可幣</h1><p class="lh-sub">介紹朋友賺安可幣，1 幣抵 NT$1，連別家旅行社的團也能抵。跟團另外還能集章折團費，不限產品線，格緻的團都算。</p>
+    <nav class="lchips enc-jump" aria-label="本頁內容"><button type="button" class="chip-btn" data-scroll="enc-coin">安可幣：介紹朋友</button><button type="button" class="chip-btn" data-scroll="enc-stamp">跟團集章</button><button type="button" class="chip-btn" data-scroll="enc-compare">兩種的差別</button></nav>
+  </div></header>
+
+  <section class="enc-coin" id="enc-coin" aria-labelledby="h-enc-coin">
+    <div class="wrap">
+      <header class="sh on-dark"><p class="sh-en">Encore Coin</p><h2 id="h-enc-coin">介紹一位朋友：您賺 3,000 安可幣，朋友賺 NT$3,000 現金</h2><p class="sh-side">朋友的 3,000 直接從團費現折；您的 3,000 安可幣，1 幣抵 NT$1。兩邊都有。</p></header>
+      <ol class="enc-steps">
+        <li><b>朋友報名時填您的名字</b>新朋友在報名表的「介紹人」欄親自填寫並簽名。</li>
+        <li><b>朋友成功出團</b>領隊在團上核對介紹人資料，確認無誤。</li>
+        <li><b>您賺 3,000 安可幣，朋友賺 3,000 現金</b>朋友的 NT$3,000 從團費現折。您不必同行。</li>
+      </ol>
+      <p class="enc-more">介紹幾位就送幾次，沒有上限：介紹 10 位就是 <b class="num">30,000</b> 安可幣。</p>
+
+      <div class="enc-key">
+        <div class="enc-key-copy">
+          <p class="sh-en">The Big One</p>
+          <h3>別家旅行社的團，也能用安可幣</h3>
+          <p>看上的行程格緻剛好沒有？請格緻代您報名其他旅行社的團，安可幣一樣 1 幣抵 NT$1，有多少抵多少。</p>
+          <p>例如您存了 30,000 安可幣，想去的是別家旅行社的埃及團：透過格緻報名，團費直接折 NT$30,000。</p>
+        </div>
+        <dl class="enc-ledger" aria-label="折抵範例">
+          <div><dt>安可幣餘額</dt><dd class="num">30,000</dd></div>
+          <div><dt>透過格緻報名他社埃及團</dt><dd>團費折抵</dd></div>
+          <div class="is-total"><dt>現折</dt><dd class="num">NT$30,000</dd></div>
+        </dl>
+      </div>
+
+      <div class="enc-two">
+        <div>
+          <h3>怎麼用</h3>
+          <ul class="enc-list">
+            <li><b>1 安可幣抵 NT$1</b>全額抵用，沒有每次折抵上限。</li>
+            <li><b>格緻全部產品</b>任何團體行程與機票都能抵。</li>
+            <li><b>透過格緻報名的其他旅行社行程</b>一樣能抵。</li>
+            <li><b>可與早鳥、雙人優惠併用</b>不用二選一。</li>
+            <li><b>用多少扣多少</b>有 60,000 幣、抵 53,500，帳上自動剩 6,500，不用兌換券。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>規則</h3>
+          <ul class="enc-list">
+            <li><b>有效期 3 年</b>三年內拿來折抵都可以。</li>
+            <li><b>不可折換現金</b>只能折抵消費。</li>
+            <li><b>可以轉讓一次</b>可以轉給家人或朋友用，轉出去之後不能再轉。</li>
+            <li><b>出團後才發幣</b>新朋友成功出團、領隊核對後入帳。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec wrap" id="enc-stamp" aria-labelledby="h-enc-stamp">
+    <header class="sh"><p class="sh-en">Stamp Card</p><h2 id="h-enc-stamp">跟團集章：每跟一團，蓋一個章</h2><p class="sh-side">第 3、5、6 團直接折團費，六團合計折 NT$20,200。</p></header>
+    <div id="enc-card"></div>
+    <ul class="enc-notes">
+      <li><b>哪些團算</b>格緻的團體行程都算，不限地區、不限產品線。</li>
+      <li><b>怎麼開始</b>加入格緻會員或 LINE 官方帳號，第一團出團後蓋第一個章。</li>
+      <li><b>第 5 團為什麼是 5,200</b>取「520」我愛你的意思，謝謝您一路跟到第五團。</li>
+      <li><b>第 6 團的折抵可以轉讓</b>自己用，或送給家人朋友用。</li>
+      <li><b>集滿 6 團之後</b>下一團重新從第 1 個章開始，再集一輪。</li>
+    </ul>
+  </section>
+
+  <section class="sec wrap" id="enc-compare" aria-labelledby="h-enc-cmp">
+    <header class="sh"><p class="sh-en">Side by Side</p><h2 id="h-enc-cmp">安可幣和跟團集章，是兩件事</h2><p class="sh-side">一個看您介紹了幾位，一個看您跟了幾團，可以同時拿。</p></header>
+    <div class="table-wrap"><table class="enc-table">
+      <thead><tr><th scope="col"></th><th scope="col">安可幣</th><th scope="col">跟團集章</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">怎麼來</th><td>介紹的新朋友成功出團</td><td>自己每跟一團，蓋一個章；集滿 6 團後重新開始</td></tr>
+        <tr><th scope="row">回饋</th><td>每介紹一位得 3,000 安可幣，1 幣抵 NT$1</td><td>第 3 團折 NT$5,000、第 5 團折 NT$5,200、第 6 團折 NT$10,000</td></tr>
+        <tr><th scope="row">用在哪裡</th><td>格緻全部產品，以及透過格緻報名的其他旅行社行程</td><td>折抵當次的團費</td></tr>
+        <tr><th scope="row">有效期</th><td>3 年</td><td>集滿 6 團後重新開始</td></tr>
+        <tr><th scope="row">能不能轉讓</th><td>可轉讓一次</td><td>第 6 團的折抵可以轉讓</td></tr>
+      </tbody>
+    </table></div>
+    <div class="btn-row enc-cta"><a class="btn btn-primary" href="#member" data-mtab="join">加入會員</a><a class="btn btn-outline" href="#departures">看出團情報表</a><a class="btn btn-line" data-link="line" href="#contact" target="_blank" rel="noopener">LINE 問專員</a></div>
+    <p class="fine">示範版：安可幣餘額與章數要等正式會員系統上線後才會真的記錄。</p>
+  </section>
+</section>
+
+<!-- ============ 會員 ============ -->
+<section class="view" data-view="member" hidden><div id="member-root"></div></section>
+
+</main>
+
+<footer class="ft">
+  <div class="wrap ft-top">
+    <div class="ft-brand">
+      <p class="ft-word">格緻旅行社<span>S.H. TOURS</span></p>
+      <p class="motto">1984 年創立於舊金山<br>歐洲・美洲・亞洲團體旅遊</p>
+      <div class="ft-social" data-social-icons></div>
+    </div>
+    <div class="ft-cols">
+      <div><h3>旅遊地區</h3><p class="foot-links" data-foot="regions"></p></div>
+      <div><h3><a href="#themes">主題・產品線</a></h3><p class="foot-links" data-foot="series"></p></div>
+      <div><h3>訂購服務</h3><p class="foot-links"><a href="#tours" data-reset>全部行程</a><a href="#departures">出團情報表</a><a href="#booking">線上報名與付款</a><a href="#member">會員中心</a><a href="#extend">延回續玩</a><a href="#encore">安可幣</a><a href="#flights">機票採購／預訂</a><a href="#custom">客製包團</a></p></div>
+      <div><h3>團體專案</h3><p class="foot-links"><a href="#tenders">招標網</a><a href="#cases">標案團體實績</a><a href="#leader-link">團員專區・領隊通</a><a href="#about">關於格緻</a><a href="#contact">聯絡我們</a></p></div>
+    </div>
+  </div>
+  <div class="wrap ft-mid">
+    <div>
+      <h3>聯絡格緻</h3>
+      <p><a href="tel:+886225420560">02-2542-0560</a> ／ 02-2542-8989　傳真 02-2537-2169<br><a href="mailto:shtravel.1980@gmail.com">shtravel.1980@gmail.com</a><br>台北市中山區長春路78號5樓</p>
+      <p class="ft-lic">格緻(美商)旅行社股份有限公司<br>甲種旅行社 交觀甲第7781號｜品保協會北第2171號</p>
+    </div>
+    <div>
+      <h3>付款方式</h3>
+      <ul class="paylogos on-dark" data-paylogos></ul>
+    </div>
+  </div>
+  <div class="wrap ft-legal">
+    <p>格緻(美商)旅行社股份有限公司｜代表人：康樹仁｜統一編號：42610617｜甲種旅行社 交觀甲第7781號｜品保協會北第2171號</p>
+    <p>© 2026 S.H. TOURS <a href="#admin" id="adm-link" class="adm-link" hidden>後台管理</a></p>
+  </div>
+  <div class="demo-bar" id="demo-bar" hidden>
+    <div class="wrap demo-in">
+      <span>設計稿示範中：團期、售價、特價與機位是示範資料，會員與付款尚未接上正式系統。</span>
+      <label for="season-pick">節慶版面預覽<select id="season-pick"></select></label>
+    </div>
+  </div>
+</footer>
+
+<div class="float" aria-label="快速工具">
+  <a class="float-b is-line" data-link="line" target="_blank" rel="noopener" aria-label="用 LINE 聯絡格緻旅行社"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11.5c0-3.6 3.4-6.5 7.5-6.5s7.5 2.9 7.5 6.5S16.1 18 12 18c-.8 0-1.6-.1-2.3-.3L6 19.5l.8-3.1c-1.4-1.2-2.3-2.9-2.3-4.9Z"/></svg><span>LINE</span></a>
+  <a class="float-b" href="#member" data-mtab="fav" aria-label="我的收藏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3S4 15.4 4 9.6A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 8 2.2c0 5.8-8 10.7-8 10.7Z"/></svg><span>收藏</span><i class="num" id="fav-n2" hidden>0</i></a>
+  <a class="float-b" href="#departures" aria-label="出團情報表"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span>出團表</span></a>
+  <button class="float-b" type="button" id="to-top" aria-label="回到頁面最上方"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg><span>TOP</span></button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
