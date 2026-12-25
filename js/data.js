@@ -48,7 +48,7 @@
           { key: 'russia', name: '俄羅斯鐵道', en: 'RUSSIA BY RAIL', img: '', shot: '西伯利亞鐵路與貝加爾湖' }] },
       { key: 'america', name: '美洲', en: 'AMERICAS', img: 'canyon.jpg', shot: '大峽谷日出', intro: '城市、公路與國家公園，把北美的壯闊一次收藏。',
         lines: [
-          { key: 'uswest', name: '美西・國家公園', en: 'THE AMERICAN WEST', img: 'yellowstone.jpg' },
+          { key: 'uswest', name: '美西・國家公園', en: 'THE AMERICAN WEST', img: 'bison.jpg' },
           { key: 'useast', name: '美東・加拿大', en: 'EAST COAST · CANADA', img: 'autumn.jpg' },
           { key: 'alaska', name: '阿拉斯加・極光', en: 'ALASKA', img: 'aurora.jpg' },
           { key: 'central', name: '中美洲・古巴', en: 'CENTRAL AMERICA · CUBA', img: '', shot: '哈瓦那老城的老爺車與殖民街景' }] },
@@ -81,7 +81,7 @@
         tagline: '機票、住宿與行程建議，依您的節奏安排', desc: '由專員協助規劃機票與住宿，歡迎洽詢。' },
       { key: 'honeymoon', kind: 'theme', name: '蜜月專區', short: '蜜月', img: 'turkey.jpg', color: '#9a4a5a',
         tagline: '兩個人的第一趟遠行，格緻準備蜜月禮', desc: '報名時告訴我們是蜜月旅行，出發就有紅酒與神秘小禮物' },
-      { key: 'parks', kind: 'theme', name: '國家公園', short: '國家公園', img: 'yellowstone.jpg', color: '#8a6a2f',
+      { key: 'parks', kind: 'theme', name: '國家公園', short: '國家公園', img: 'yellowstone-sunset.jpg', color: '#8a6a2f',
         tagline: '黃石、大峽谷、大堤頓', desc: '以國家公園為主題的北美路線。' },
       { key: 'autumn', kind: 'theme', name: '秋季賞楓', short: '秋季賞楓', img: 'autumn.jpg', color: '#8f4e2e',
         tagline: '北美秋色，楓紅盛宴', desc: '楓況依天候而變，出發梯次集中在 9 月底至 10 月。' },
@@ -95,7 +95,7 @@
     campaigns: [
       { img: 'canyon.jpg', kicker: 'HELLO BEAUTIFUL WORLD', title: '世界很美　一起開心出發', text: '五大洲的精彩風景，每一站都有值得期待的好時光。', href: '#tours', cta: '找到下一段旅程' },
       { img: 'turkey.jpg', kicker: 'STAY ON ・ 延回續玩', title: '跟完團　還不想回來？', text: '每一團都可以延後回程：團體行程結束後，您留在當地繼續玩。', href: '#extend', cta: '看怎麼延回' },
-      { img: 'yellowstone.jpg', kicker: '美國 ・ 國家公園', title: '飛越黃石　國家公園 10 天', text: '黃石、大提頓與大峽谷，北美最經典的國家公園路線。', href: '#tour-76', cta: '看行程與團期' },
+      { img: 'teton.jpg', kicker: '美國 ・ 國家公園', title: '飛越黃石　國家公園 10 天', text: '黃石、大提頓與大峽谷，北美最經典的國家公園路線。', href: '#tour-76', cta: '看行程與團期' },
       { img: 'kyoto.jpg', kicker: '日本 ・ 京阪神', title: '日本　四季都值得再去一次', text: '京都、大阪、奈良，日本線行程陸續上架。', href: '#l-kansai', cta: '看日本行程' },
       { img: 'swiss.jpg', kicker: '歐洲 8 日系列 ・ 瑞士', title: '瑞士 8 日　山、湖與鐵道', text: '以瑞士為主題的 8 日旅行，小資也能走進阿爾卑斯。', href: '#tour-141', cta: '看行程與團期' },
       { img: 'london.jpg', kicker: '歐洲 8 日系列 ・ 英國', title: '輕享英倫 8 天', text: '倫敦城市文化、自由購物與英國湖區國家公園。', href: '#tour-61', cta: '看行程與團期' },
@@ -170,14 +170,14 @@
         handbook: 'https://drive.google.com/file/d/13xPVQQwWW6IB_PWeexwpuAPN7mZUmTPG/view',
         src: 'https://shtravel.com.tw/SHTRAVEL_WEB/index.php?id=travel&check_travel=32', deposit: 30000,
         departures: dep([['2027-04-22', 129900, 24, 20, 'open', 139900], ['2027-05-20', 145900, 24, 8, 'go'], ['2027-06-17', 152900, 24, 3, 'few'], ['2027-09-09', 145900, 24, 22, 'open']]) },
-      { id: 76, region: 'america', line: 'uswest', series: ['parks'], days: 10, airline: '依團期確認', img: 'yellowstone.jpg', card: 'yellowstone.jpg',
+      { id: 76, region: 'america', line: 'uswest', series: ['parks'], days: 10, airline: '依團期確認', img: 'teton.jpg', card: 'teton.jpg',
         title: '飛越黃石 10 天', lead: '黃石、大堤頓、魔鬼塔與總統巨石，探索美國西部的壯闊自然。',
         points: ['黃石國家公園', '大堤頓國家公園', '魔鬼塔、總統巨石'],
         note: '原站手冊包含黃石、大堤頓與魔鬼塔等景點，完整路線請閱行程手冊。',
         handbook: 'https://drive.google.com/file/d/12kN8iPUQql6DIBc0vdS47PgYjqdqVFxR/view',
         src: 'https://shtravel.com.tw/SHTRAVEL_WEB/index.php?id=travel&check_travel=76', deposit: 30000,
         departures: dep([['2027-06-05', 168000, 20, 10, 'open'], ['2027-07-10', 176000, 20, 0, 'wait'], ['2027-08-21', 176000, 20, 7, 'go']]) },
-      { id: 122, region: 'america', line: 'uswest', series: ['parks'], days: 12, airline: '依團期確認', img: 'yellowstone.jpg', card: 'yellowstone.jpg',
+      { id: 122, region: 'america', line: 'uswest', series: ['parks'], days: 12, airline: '依團期確認', img: 'yellowstone-sunset.jpg', card: 'yellowstone-sunset.jpg',
         title: '黃石國家寶藏 12 日', lead: '以黃石為主題的 12 日旅程，從國家公園展開自然探索。',
         points: ['黃石主題旅遊', '12 日行程規劃', '國家公園系列'],
         note: '逐日內容與餐宿安排請參閱原站行程手冊，最新版本由專員提供。',
@@ -226,7 +226,7 @@
     ],
 
   /* 內建圖庫：後台選圖時會列出這些，另外也能上傳自己的照片 */
-  images: ['canyon.jpg', 'yellowstone.jpg', 'autumn.jpg', 'kyoto.jpg', 'swiss.jpg', 'hero-matterhorn.jpg', 'london.jpg', 'aurora.jpg', 'jiuzhaigou.jpg', 'turkey.jpg', 'golf.jpg', 'campus.jpg', 'stadium.jpg'],
+  images: ['canyon.jpg', 'yellowstone.jpg', 'teton.jpg', 'yellowstone-sunset.jpg', 'bison.jpg', 'autumn.jpg', 'kyoto.jpg', 'swiss.jpg', 'hero-matterhorn.jpg', 'london.jpg', 'aurora.jpg', 'jiuzhaigou.jpg', 'turkey.jpg', 'golf.jpg', 'campus.jpg', 'stadium.jpg'],
 
   /* 公開得標紀錄：[年度, 類型, 案名, 機關, 採購內容, 日期] */
   cases: [
@@ -454,6 +454,9 @@
     'jiuzhaigou.jpg': [0, 40, 100, 92],
     'aurora.jpg': [30, 14, 90, 66],
     'yellowstone.jpg': [22, 18, 78, 82],
+    'teton.jpg': [12, 22, 96, 72],            /* 美國國家公園管理局官方照片（公有領域），NPS Photo/Tobiason */
+    'yellowstone-sunset.jpg': [25, 4, 95, 78], /* NPS / Jacob W. Frank */
+    'bison.jpg': [4, 38, 98, 96],              /* NPS / Brett Raeburn */
     'autumn.jpg': [28, 30, 72, 70],
     'golf.jpg': [25, 20, 75, 80],
     'campus.jpg': [15, 25, 85, 85],
