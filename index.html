@@ -7,8 +7,8 @@
 <meta name="claude:search" content="格緻旅行社 S.H. Tours 的新版官網設計稿，繁體中文團體旅遊網站，精品雜誌風格、平價售價。白底細線頁首，選單分歐洲、美洲、亞洲與主題旅遊；首頁有滿版淡入淡出大圖與搜尋列、特價快訊跑馬燈、編號的目的地大圖、本月焦點、精選行程、橫向跑動的行程橫幅、近期出團表、節慶檔期、會員專區與付款方式。行程內頁有滿版主圖、設計理念、逐日行程與照片框、餐食住宿一覽、出團日期卷軸與線上報名；另有會員中心、收藏行程、招標網與領隊通、後台管理。午夜深藍、香檳金與象牙白。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Sans+TC:wght@300;400;500;700;900&family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=20261225193320">
-<link rel="stylesheet" href="css/mag.css?v=20261225193320">
+<link rel="stylesheet" href="css/site.css?v=20261226061608">
+<link rel="stylesheet" href="css/mag.css?v=20261226061608">
 </head>
 <body>
 <a class="skip" href="#app">跳至主要內容</a>
@@ -270,7 +270,7 @@
       <p class="hero-lead">機關、學校、協會與企業的跨國旅運需求。從服務範圍到公開實績，清楚了解格緻的專案經驗。</p>
       <div class="btn-row">
         <a class="btn btn-light" href="#contact" data-inquiry="機關標案／團體專案">洽詢標案專案</a>
-        <button class="btn btn-ghost" type="button" data-scroll="cases">查看 61 件得標紀錄</button>
+        <button class="btn btn-ghost" type="button" data-scroll="cases">看合作過的單位</button>
         <button class="btn btn-ghost" type="button" data-scroll="leader-link">領隊通</button>
       </div>
     </div>
@@ -289,15 +289,12 @@
 
   <section class="mist" id="cases">
     <div class="wrap section">
-      <div class="sec-head"><div><p class="eyebrow">CONTRACT AWARDS 2024–2026</p><h2>讓經驗有跡可循</h2></div><p class="sec-side">收錄 2024–2026 年 61 件公開得標紀錄，其中 2026 年 25 件（至 11 月）</p></div>
-      <div class="case-stats" id="case-stats"></div>
-      <form class="filterbar form" id="case-filter">
-        <label for="case-year">紀錄年度<select id="case-year"><option value="all">全部年度</option><option>2026</option><option>2025</option><option>2024</option></select></label>
-        <label for="case-cat">團體類型<select id="case-cat"><option value="all">全部類型</option></select></label>
-        <label for="case-q" class="grow">案件搜尋<input id="case-q" type="search" placeholder="機關、目的地或賽事"></label>
-      </form>
-      <p class="result-note" id="case-count" aria-live="polite"></p>
-      <div class="case-list" id="case-list" tabindex="0" aria-label="得標紀錄清單"></div>
+      <div class="sec-head"><div><p class="eyebrow">CLIENTS 2024–2026</p><h2>合作過的機關與學校</h2></div><p class="sec-side">依政府電子採購網的決標公告整理，只列單位與合作方向</p></div>
+      <div class="cl-years" id="cl-years" role="group" aria-label="年度">
+        <button type="button" data-y="all">全部年度</button><button type="button" data-y="2026">2026</button><button type="button" data-y="2025">2025</button><button type="button" data-y="2024">2024</button>
+        <p class="result-note" id="case-count" aria-live="polite"></p>
+      </div>
+      <div class="cl-grid" id="case-list"></div>
     </div>
   </section>
 
@@ -606,7 +603,7 @@
       <div><h3>旅遊地區</h3><p class="foot-links" data-foot="regions"></p></div>
       <div><h3><a href="#themes">主題・產品線</a></h3><p class="foot-links" data-foot="series"></p></div>
       <div><h3>訂購服務</h3><p class="foot-links"><a href="#tours" data-reset>全部行程</a><a href="#departures">出團情報表</a><a href="#booking">線上報名與付款</a><a href="#member">會員中心</a><a href="#extend">延回續玩</a><a href="#encore">安可幣</a><a href="#flights">機票採購／預訂</a><a href="#custom">客製包團</a></p></div>
-      <div><h3>團體專案</h3><p class="foot-links"><a href="#tenders">招標網</a><a href="#cases">標案團體實績</a><a href="#leader-link">團員專區・領隊通</a><a href="#about">關於格緻</a><a href="#contact">聯絡我們</a></p></div>
+      <div><h3>團體專案</h3><p class="foot-links"><a href="#tenders">招標網</a><a href="#cases">合作過的單位</a><a href="#leader-link">團員專區・領隊通</a><a href="#about">關於格緻</a><a href="#contact">聯絡我們</a></p></div>
     </div>
   </div>
   <div class="wrap ft-mid">
@@ -639,8 +636,8 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/data.js?v=20261225193320"></script>
-<script src="js/app.js?v=20261225193320"></script>
-<script src="js/admin.js?v=20261225193320"></script>
+<script src="js/data.js?v=20261226061608"></script>
+<script src="js/app.js?v=20261226061608"></script>
+<script src="js/admin.js?v=20261226061608"></script>
 </body>
 </html>

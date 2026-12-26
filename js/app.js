@@ -964,28 +964,21 @@
   }
 
   /* ---------- 標案實績 ---------- */
-  function renderCaseStats() {
-    var count = {}; GZ.cases.forEach(function (c) { count[c[1]] = (count[c[1]] || 0) + 1; });
-    var cats = Object.keys(count).sort(function (a, b) { return count[b] - count[a]; });
-    $('#case-cat').innerHTML = '<option value="all">全部類型</option>' + cats.map(function (c) { return '<option>' + c + '</option>'; }).join('');
-    $('#case-stats').innerHTML = cats.map(function (c) { return '<button type="button" data-cat="' + c + '"><b class="num">' + count[c] + '</b><span>' + c + '</span></button>'; }).join('');
-    $$('#case-stats button').forEach(function (b) { b.addEventListener('click', function () { S.caseFilter.cat = S.caseFilter.cat === b.getAttribute('data-cat') ? 'all' : b.getAttribute('data-cat'); renderCases(); }); });
-  }
+  /* 招標網：合作過的單位。只列單位、大方向與年度，不逐案列出 */
+  function renderCaseStats() {}
   function renderCases() {
-    var f = S.caseFilter, q = f.q.trim().toLowerCase();
-    $('#case-year').value = f.year; $('#case-cat').value = f.cat; if ($('#case-q').value !== f.q) $('#case-q').value = f.q;
-    $$('#case-stats button').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-cat') === f.cat); b.setAttribute('aria-pressed', b.getAttribute('data-cat') === f.cat); });
-    var list = GZ.cases.filter(function (c) { return (f.year === 'all' || String(c[0]) === f.year) && (f.cat === 'all' || c[1] === f.cat) && (!q || (c[2] + c[3] + c[4]).toLowerCase().indexOf(q) > -1); });
-    $('#case-count').textContent = list.length + ' 件得標紀錄';
-    $('#case-list').innerHTML = list.length ? list.map(function (c) {
-      return '<article class="case"><span class="case-date num">' + c[5] + '</span><div><h3>' + esc(c[2]) + '</h3><p>' + esc(c[3]) + '</p></div><span class="case-tags"><span class="pill st-open">' + esc(c[1]) + '</span><span class="case-scope">' + esc(c[4]) + '</span></span></article>';
-    }).join('') : '<p class="empty">沒有符合的案件，換個關鍵字或清除篩選條件。</p>';
+    var y = S.caseFilter.year, all = GZ.clients || [];
+    var list = all.filter(function (x) { return y === 'all' || x[3].indexOf(Number(y)) > -1; });
+    $$('#cl-years button').forEach(function (b) { var on = b.getAttribute('data-y') === y; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
+    $('#case-count').textContent = (y === 'all' ? '2024–2026 年' : y + ' 年') + '共 ' + list.length + ' 個單位';
+    $('#case-list').innerHTML = (GZ.clientGroups || []).map(function (g) {
+      var rows = list.filter(function (x) { return x[0] === g[0]; }); if (!rows.length) return '';
+      return '<section class="cl-g"><header><p class="sh-en">' + esc(g[2]) + '</p><h3>' + esc(g[1]) + '<small class="num">' + rows.length + '</small></h3></header><ul>' +
+        rows.map(function (x) { return '<li><b>' + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span><i class="num">' + x[3].join('・') + '</i></li>'; }).join('') + '</ul></section>';
+    }).join('');
   }
   function bindCases() {
-    $('#case-year').addEventListener('change', function (e) { S.caseFilter.year = e.target.value; renderCases(); });
-    $('#case-cat').addEventListener('change', function (e) { S.caseFilter.cat = e.target.value; renderCases(); });
-    $('#case-q').addEventListener('input', function (e) { S.caseFilter.q = e.target.value; renderCases(); });
-    $('#case-filter').addEventListener('submit', function (e) { e.preventDefault(); });
+    $$('#cl-years button').forEach(function (b) { b.addEventListener('click', function () { S.caseFilter.year = b.getAttribute('data-y'); renderCases(); }); });
   }
 
   /* ---------- 需求表單 ---------- */
