@@ -141,7 +141,7 @@
     homeTab: 'all',
     fav: [], member: null, mtab: 'home',
     caseFilter: { year: 'all', cat: 'all', q: '' },
-    bk: { tour: 141, date: '', pax: 2, room: '兩人一室', name: '', phone: '', email: '', line: '', note: '', extend: '', honey: false, ref: '', refphone: '', amount: 'deposit', method: 'card', inst: '1', agree: false, done: null },
+    bk: { tour: 141, date: '', pax: 2, room: '兩人一室', name: '', phone: '', email: '', line: '', note: '', extend: '', honey: false, ref: '', refcode: '', amount: 'deposit', method: 'card', inst: '1', agree: false, done: null },
     inq: { type: '行程諮詢', trip: '', date: '', pax: '', name: '', contact: '', note: '' }
   };
   function merge(into, from) {
@@ -855,8 +855,10 @@
       body = '<div class="mb-stats"><a href="#encore-coin"><b class="num">0</b><span>安可幣餘額</span></a><a href="#encore-coin"><b class="num">0</b><span>我介紹的新朋友</span></a><a href="#encore-stamp"><b class="num">0<i>／6</i></b><span>跟團集章</span></a></div>' +
         '<h3 class="mb-h">我的集章卡</h3>' + stampCard(0) +
         '<div class="mb-two enc-mb"><div><h3>安可幣明細</h3><p class="muted">還沒有入帳紀錄。介紹的新朋友成功出團、領隊核對後，3,000 安可幣會記在這裡；折抵時用多少扣多少。</p></div>' +
-        '<div><h3>怎麼介紹朋友</h3><p class="muted">請朋友報名時，在報名表的「介紹人」欄填您的姓名與手機。朋友的團費折 NT$3,000，您賺 3,000 安可幣。</p><div class="btn-row"><a class="btn btn-outline" href="#encore">看完整規則</a></div></div></div>' +
-        '<p class="fine">示範模式：這裡的章數與餘額是 0，正式上線後由會員系統帶入實際紀錄。</p>';
+        '<div><h3>介紹朋友的確認碼</h3><p class="muted">拿一組確認碼傳給朋友，朋友報名時輸入，團費折 NT$3,000；朋友回國後，您入帳 3,000 安可幣。一組只給一位朋友用一次</p>' +
+        '<div class="enc-code" id="enc-code" hidden><span>您的確認碼</span><b class="num" id="enc-code-v"></b><button type="button" class="btn btn-outline" id="enc-copy">複製</button></div>' +
+        '<div class="btn-row"><button type="button" class="btn btn-primary" id="enc-gen">拿一組確認碼</button><a class="btn btn-outline" href="#encore-who">看介紹資格</a></div></div></div>' +
+        '<p class="fine">示範模式：這裡的章數與餘額是 0，確認碼也只是示範；正式上線後由會員系統發碼、核對並帶入實際紀錄。</p>';
     } else if (S.mtab === 'fav') body = favCards();
     else if (S.mtab === 'orders') {
       var x = od && bkTotal();
@@ -872,6 +874,17 @@
     root.innerHTML = '<div class="mb-head"><div class="wrap mb-head-in"><div><p class="sh-en">Member Centre</p><h1>' + esc(m.name) + '，歡迎回來</h1><p class="mb-since">格緻會員<span class="demo-chip">示範模式</span></p></div><button type="button" class="btn btn-ghost" id="mb-out">登出</button></div></div>' +
       '<div class="wrap"><div class="mb-tabs" role="group" aria-label="會員中心">' + MTABS.map(function (x) { return '<button type="button" data-mtab="' + x[0] + '" aria-pressed="' + (S.mtab === x[0]) + '"' + (S.mtab === x[0] ? ' class="is-on"' : '') + '>' + x[1] + (x[0] === 'fav' && favN ? '<small class="num">' + favN + '</small>' : '') + '</button>'; }).join('') + '</div><div class="mb-body">' + body + '</div></div>';
     $('#mb-out').addEventListener('click', function () { S.member = null; S.mtab = 'home'; paintMember(); renderMember(); toast('已登出'); });
+    var gen = $('#enc-gen'); if (gen) {
+      gen.addEventListener('click', function () {
+        var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = ''; for (var i = 0; i < 6; i++) s += A.charAt(Math.floor(Math.random() * A.length));
+        $('#enc-code-v').textContent = 'GZ-' + s; $('#enc-code').hidden = false; gen.textContent = '再拿一組'; toast('示範：確認碼已產生');
+      });
+      $('#enc-copy').addEventListener('click', function () {
+        var v = $('#enc-code-v').textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(function () { toast('已複製 ' + v); }, function () { toast('請長按確認碼自行複製'); });
+        else toast('請長按確認碼自行複製');
+      });
+    }
     var pf = $('#mb-profile'); if (pf) pf.addEventListener('submit', function (e) { e.preventDefault(); m.name = $('#mp-name').value.trim() || m.name; m.phone = $('#mp-phone').value.trim(); m.email = $('#mp-email').value.trim(); m.line = $('#mp-line').value.trim(); renderMember(); toast('示範：資料已更新（只保留在這次瀏覽）'); });
     paintFav();
   }
@@ -900,7 +913,7 @@
   }
   function fillBkFields() {
     fillBkSelects(); $('#bk-room').value = S.bk.room;
-    ['name', 'phone', 'email', 'line', 'note', 'extend', 'ref', 'refphone', 'inst'].forEach(function (k) { $('#bk-' + k).value = S.bk[k]; });
+    ['name', 'phone', 'email', 'line', 'note', 'extend', 'ref', 'refcode', 'inst'].forEach(function (k) { $('#bk-' + k).value = S.bk[k]; });
     $('#bk-amount-' + S.bk.amount).checked = true; $('#bk-method-' + S.bk.method).checked = true; $('#bk-agree').checked = !!S.bk.agree; $('#bk-honey').checked = !!S.bk.honey;
     renderSummary(); if (S.bk.done) renderResult(); else $('#bk-result').hidden = true;
   }
@@ -949,7 +962,7 @@
     $('#bk-pax').addEventListener('change', function (e) { S.bk.pax = Number(e.target.value); renderSummary(); });
     $('#bk-room').addEventListener('change', function (e) { S.bk.room = e.target.value; renderSummary(); });
     $('#bk-inst').addEventListener('change', function (e) { S.bk.inst = e.target.value; renderSummary(); });
-    ['name', 'phone', 'email', 'line', 'note', 'extend', 'ref', 'refphone'].forEach(function (k) { $('#bk-' + k).addEventListener('input', function (e) { S.bk[k] = e.target.value; }); });
+    ['name', 'phone', 'email', 'line', 'note', 'extend', 'ref', 'refcode'].forEach(function (k) { $('#bk-' + k).addEventListener('input', function (e) { S.bk[k] = e.target.value; }); });
     $$('input[name="bk-amount"]').forEach(function (r) { r.addEventListener('change', function () { S.bk.amount = r.value; renderSummary(); }); });
     $$('input[name="bk-method"]').forEach(function (r) { r.addEventListener('change', function () { S.bk.method = r.value; renderSummary(); }); });
     $('#bk-honey').addEventListener('change', function (e) { S.bk.honey = e.target.checked; });
@@ -997,7 +1010,7 @@
   /* ---------- 路由 ---------- */
   var CUR_TOUR = null;
   var VIEWS = ['home', 'themes', 'departures', 'booking', 'tenders', 'flights', 'custom', 'about', 'contact', 'admin', 'member', 'encore', 'extend'];
-  var ALIAS = { 'encore-coin': ['encore', 'enc-coin'], 'encore-stamp': ['encore', 'enc-stamp'], holidays: ['themes', 'home-fest-sec'], news: ['themes', 'h-news'], cases: ['tenders', 'cases'], 'leader-link': ['tenders', 'leader-link'] };
+  var ALIAS = { 'encore-coin': ['encore', 'enc-coin'], 'encore-who': ['encore', 'enc-who'], 'encore-stamp': ['encore', 'enc-stamp'], holidays: ['themes', 'home-fest-sec'], news: ['themes', 'h-news'], cases: ['tenders', 'cases'], 'leader-link': ['tenders', 'leader-link'] };
   function show(view) { $$('.view').forEach(function (v) { v.hidden = v.getAttribute('data-view') !== view; }); }
   function route(keep) {
     var h = decodeURIComponent((location.hash || '#home').slice(1)), view = h, scrollTo = null, m;

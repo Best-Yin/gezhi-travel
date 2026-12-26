@@ -987,3 +987,12 @@ label.check a { margin-left: 8px; color: var(--navy); font-weight: 700; }
 .cl-g li span { grid-column: 1; font-size: 14px; color: var(--muted); }
 .cl-g li i { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-style: normal; font-size: 14px; color: var(--gold-deep); letter-spacing: .04em; white-space: nowrap; }
 @media (max-width: 900px) { .cl-grid { columns: 1; } .cl-g { padding: 22px 20px 10px; } .cl-years .result-note { margin-left: 0; flex-basis: 100%; } }
+
+/* ---------- 安可幣：介紹資格與確認碼 ---------- */
+.enc-who { margin-top: clamp(36px, 4.5vw, 60px); }
+.enc-code { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin: 16px 0 4px; padding: 16px 20px; background: #fff; border: 1px dashed var(--gold-deep); border-radius: 0 var(--leaf-s) 0 var(--leaf-s); }
+.enc-code[hidden] { display: none; }
+.enc-code span { font-size: 14px; color: var(--muted); }
+.enc-code b { margin-right: auto; font: 600 26px/1.2 var(--f-num); letter-spacing: .12em; color: var(--navy); user-select: all; }
+.enc-code .btn { padding: 8px 18px; }
+.enc-who { scroll-margin-top: calc(var(--hd-h, 78px) + 28px); }

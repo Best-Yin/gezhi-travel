@@ -7,8 +7,8 @@
 <meta name="claude:search" content="格緻旅行社 S.H. Tours 的新版官網設計稿，繁體中文團體旅遊網站，精品雜誌風格、平價售價。白底細線頁首，選單分歐洲、美洲、亞洲與主題旅遊；首頁有滿版淡入淡出大圖與搜尋列、特價快訊跑馬燈、編號的目的地大圖、本月焦點、精選行程、橫向跑動的行程橫幅、近期出團表、節慶檔期、會員專區與付款方式。行程內頁有滿版主圖、設計理念、逐日行程與照片框、餐食住宿一覽、出團日期卷軸與線上報名；另有會員中心、收藏行程、招標網與領隊通、後台管理。午夜深藍、香檳金與象牙白。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Sans+TC:wght@300;400;500;700;900&family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=20261226061608">
-<link rel="stylesheet" href="css/mag.css?v=20261226061608">
+<link rel="stylesheet" href="css/site.css?v=20261226062949">
+<link rel="stylesheet" href="css/mag.css?v=20261226062949">
 </head>
 <body>
 <a class="skip" href="#app">跳至主要內容</a>
@@ -205,8 +205,8 @@
           <label class="check span-2" for="bk-honey"><input type="checkbox" id="bk-honey"><span>這是我們的蜜月旅行（出發時準備紅酒與神秘小禮物）<a href="#s-honeymoon">看蜜月專區</a></span></label>
           <label for="bk-extend" class="span-2">延回續玩（選填）<input id="bk-extend" type="text" placeholder="團體行程結束後想多留幾天？例如：在巴黎多留 5 天"></label>
           <label for="bk-ref">介紹人姓名<input id="bk-ref" type="text" placeholder="第一次參加格緻的團才需要填"></label>
-          <label for="bk-refphone">介紹人手機<input id="bk-refphone" type="tel" placeholder="方便核對介紹人"></label>
-          <p class="fine span-2 enc-hint">有老朋友介紹您來：填上介紹人，出團時由領隊請您簽名核對，您現省 NT$3,000 團費，介紹人賺 3,000 安可幣。<a href="#encore">看安可幣怎麼算</a></p>
+          <label for="bk-refcode">介紹確認碼<input id="bk-refcode" type="text" autocapitalize="characters" autocomplete="off" placeholder="朋友給您的確認碼，例如 GZ-7K3M9Q"></label>
+          <p class="fine span-2 enc-hint">有老朋友介紹您來：填上朋友給您的確認碼，團費現折 NT$3,000，朋友賺 3,000 安可幣<a href="#encore-who">看介紹資格</a></p>
           <label for="bk-note" class="span-2">其他需求<textarea id="bk-note" rows="3" placeholder="飲食、同行親友、想加住的城市…"></textarea></label>
         </div>
         <p class="fine">這裡不需要填護照號碼。旅客護照資料由專員另外向您確認。</p>
@@ -507,18 +507,39 @@
 <!-- ============ 安可幣（含跟團集章） ============ -->
 <section class="view" data-view="encore" hidden>
   <header class="lh"><div class="wrap lh-in"><p class="crumb"><a href="#home">首頁</a> › <a href="#member">會員</a> › 安可幣</p><p class="lh-en">Encore Coin</p><h1>安可幣</h1><p class="lh-sub">介紹朋友賺安可幣，1 幣抵 NT$1，連別家旅行社的團也能抵。跟團另外還能集章折團費，不限產品線，格緻的團都算。</p>
-    <nav class="lchips enc-jump" aria-label="本頁內容"><button type="button" class="chip-btn" data-scroll="enc-coin">安可幣：介紹朋友</button><button type="button" class="chip-btn" data-scroll="enc-stamp">跟團集章</button><button type="button" class="chip-btn" data-scroll="enc-compare">兩種的差別</button></nav>
+    <nav class="lchips enc-jump" aria-label="本頁內容"><button type="button" class="chip-btn" data-scroll="enc-coin">安可幣：介紹朋友</button><button type="button" class="chip-btn" data-scroll="enc-who">介紹資格</button><button type="button" class="chip-btn" data-scroll="enc-stamp">跟團集章</button><button type="button" class="chip-btn" data-scroll="enc-compare">兩種的差別</button></nav>
   </div></header>
 
   <section class="enc-coin" id="enc-coin" aria-labelledby="h-enc-coin">
     <div class="wrap">
       <header class="sh on-dark"><p class="sh-en">Encore Coin</p><h2 id="h-enc-coin">介紹一位朋友：您賺 3,000 安可幣，朋友賺 NT$3,000 現金</h2><p class="sh-side">朋友的 3,000 直接從團費現折；您的 3,000 安可幣，1 幣抵 NT$1。兩邊都有。</p></header>
       <ol class="enc-steps">
-        <li><b>朋友報名時填您的名字</b>新朋友在報名表的「介紹人」欄親自填寫並簽名。</li>
-        <li><b>朋友成功出團</b>領隊在團上核對介紹人資料，確認無誤。</li>
-        <li><b>您賺 3,000 安可幣，朋友賺 3,000 現金</b>朋友的 NT$3,000 從團費現折。您不必同行。</li>
+        <li><b>在會員中心拿一組確認碼</b>按一下就有，傳給想介紹的朋友</li>
+        <li><b>朋友報名時輸入確認碼</b>朋友的團費當場現折 NT$3,000</li>
+        <li><b>朋友回國後，您入帳 3,000 安可幣</b>領隊在團上核對過就發，您不必同行</li>
       </ol>
       <p class="enc-more">介紹幾位就送幾次，沒有上限：介紹 10 位就是 <b class="num">30,000</b> 安可幣。</p>
+
+      <div class="enc-two enc-who" id="enc-who">
+        <div>
+          <h3>介紹資格</h3>
+          <ul class="enc-list">
+            <li><b>誰可以介紹</b>跟格緻出過團的會員，出過一團就可以</li>
+            <li><b>誰算新朋友</b>第一次跟格緻出團的人，以身分證字號為準</li>
+            <li><b>每位新朋友只算一次</b>出過團就是老朋友了，換他可以去介紹別人</li>
+            <li><b>一組確認碼只給一位朋友用一次</b>用在朋友的第一團，用完就失效，要介紹下一位再拿一組</li>
+          </ul>
+        </div>
+        <div>
+          <h3>常見情況</h3>
+          <ul class="enc-list">
+            <li><b>先生是老客人，太太第一次報名</b>算，太太是新朋友，先生賺 3,000 安可幣</li>
+            <li><b>朋友以前跟過格緻的團</b>不算，他已經是老朋友，請他也去介紹別人</li>
+            <li><b>兩個人都是第一次來，想互相介紹</b>不行，要先出過一團才能介紹</li>
+            <li><b>朋友報名後沒有出團</b>這次不發幣，等朋友真的出團再算</li>
+          </ul>
+        </div>
+      </div>
 
       <div class="enc-key">
         <div class="enc-key-copy">
@@ -636,8 +657,8 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/data.js?v=20261226061608"></script>
-<script src="js/app.js?v=20261226061608"></script>
-<script src="js/admin.js?v=20261226061608"></script>
+<script src="js/data.js?v=20261226062949"></script>
+<script src="js/app.js?v=20261226062949"></script>
+<script src="js/admin.js?v=20261226062949"></script>
 </body>
 </html>
