@@ -1117,6 +1117,11 @@
   function renderFoot() {
     $$('[data-foot="regions"]').forEach(function (el) { el.innerHTML = GZ.regions.map(function (r) { return '<a href="#r-' + r.key + '">' + esc(r.name) + '</a>'; }).join(''); });
     $$('[data-foot="series"]').forEach(function (el) { el.innerHTML = GZ.series.map(function (s) { return '<a href="#s-' + s.key + '">' + esc(s.name) + '</a>'; }).join(''); });
+    /* 頁尾每一欄依字數由少排到多（Best 指定）；英數字算半個字，字數一樣的維持原本順序 */
+    $$('.foot-links').forEach(function (el) {
+      var len = function (s) { var n = 0; for (var i = 0; i < s.length; i++) n += s.charCodeAt(i) < 128 ? .5 : 1; return n; };
+      $$('a', el).map(function (x, i) { return { x: x, i: i, n: len(x.textContent.trim()) }; }).sort(function (p, q) { return p.n - q.n || p.i - q.i; }).forEach(function (o) { el.appendChild(o.x); });
+    });
   }
   /* 後台存檔或資料庫有變動時呼叫：重新整理資料，前台所有區塊跟著更新，停留在原本的頁面與位置 */
   function refresh() {

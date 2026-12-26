@@ -77,7 +77,7 @@
         tagline: '搭乘中國國際航空的小資歐洲線', desc: '以國航航班規劃的 8 日歐洲行程，預算好掌握。' },
       { key: 'sic', kind: 'line', name: '當地參團', short: '當地參團', img: 'aurora.jpg', color: '#2f6b57',
         tagline: '機票自己訂，日期自己挑，到了當地再加入行程', desc: '歐洲可以搭配合作的 Trip2EU 循環巴士' },
-      { key: 'fit', kind: 'line', name: '自由行・機加酒', short: '自由行', img: 'swiss.jpg', color: '#5b6577',
+      { key: 'fit', kind: 'line', name: '自由行', short: '自由行', img: 'swiss.jpg', color: '#5b6577',
         tagline: '機票、住宿與行程建議，依您的節奏安排', desc: '由專員協助規劃機票與住宿，歡迎洽詢。' },
       { key: 'honeymoon', kind: 'theme', name: '蜜月專區', short: '蜜月', img: 'turkey.jpg', color: '#9a4a5a',
         tagline: '兩個人的第一趟遠行，格緻準備蜜月禮', desc: '報名時告訴我們是蜜月旅行，出發就有紅酒與神秘小禮物' },
