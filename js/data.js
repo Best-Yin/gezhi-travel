@@ -37,7 +37,8 @@
     },
 
     /* 早鳥優惠（Best 2026-12-28 定）：[出發前幾天以前付訂, 兩人同行的第二人減多少]。regions 是適用的地區；特價團不適用 */
-    early: { regions: ['europe'], tiers: [[120, 15000], [90, 12000], [60, 8000], [30, 4000]] },
+    early: { regions: ['europe'], tiers: [[90, 12000], [60, 8000], [30, 5000]],
+      first: [{ tour: 401, date: '2027-06-19', off: 15000, pairs: 5, name: '首發限定' }] },
     /* 第 1、2 層：地區與線別（地區可以再設 areas 分區，線別用 area 指到分區，例：歐洲 › 南歐 › 義大利） */
     regions: [
       { key: 'europe', name: '歐洲', en: 'EUROPE', img: 'hero-matterhorn.jpg', shot: '阿爾卑斯山與湖區小鎮', intro: '沿著山、湖與老城的街道，慢慢讀懂歐洲。',
