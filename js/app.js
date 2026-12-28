@@ -940,7 +940,13 @@
   /* 安可幣小行：永遠在跑，不看有沒有特價團 */
   function renderCoinbar() {
     var one = '<span class="cb-item cb-name"><i class="cb-coin"></i>安可幣</span><span class="cb-item">介紹一位朋友，您賺 <b class="num">3,000</b> 安可幣</span><span class="cb-item"><i class="cb-dot"></i>朋友賺 <b class="num">NT$3,000</b> 現金</span><span class="cb-item"><i class="cb-dot"></i>1 幣抵 NT$1</span><span class="cb-item"><i class="cb-dot"></i>別家旅行社的團，也能抵</span><span class="cb-item cb-go">看安可幣 →</span>';
-    var set = '<span class="cb-set">' + one + one + one + '</span>';
+    var eb = '';
+    if (GZ.early && GZ.early.tiers) {
+      var firsts = (GZ.early.first || []).map(function (x) { var t = tourById(x.tour), d = t && depOf(t, x.date), e = d && earlyFor(t, d); return e && e.first ? '<span class="cb-item"><i class="cb-dot"></i>' + esc(x.name) + '：' + esc(magOf(t) ? magOf(t).name : t.title) + ' ' + md(x.date) + ' 首發團，前 ' + x.pairs + ' 對第二人現省 <b class="num">' + money(x.off) + '</b></span>' : ''; }).join('');
+      eb = '<span class="cb-grp" data-go="#r-europe"><span class="cb-item cb-name cb-eb"><i class="cb-tag"></i>早鳥優惠</span><span class="cb-item">歐洲系列全線，兩人同行第二人現省</span>' +
+        GZ.early.tiers.map(function (x) { return '<span class="cb-item"><i class="cb-dot"></i>出發前 ' + x[0] + ' 天 <b class="num">' + money(x[1]) + '</b></span>'; }).join('') + firsts + '<span class="cb-item cb-go">看歐洲行程 →</span></span>';
+    }
+    var set = '<span class="cb-set">' + one + eb + one + eb + (eb ? '' : one) + '</span>';
     $('#coinbar-move').innerHTML = set + set;
   }
   function renderMarquee() {
@@ -1268,6 +1274,7 @@
     $('#hd-search-btn').addEventListener('click', function () { var q = $('#quick'); q.hidden = !q.hidden; this.setAttribute('aria-expanded', String(!q.hidden)); if (!q.hidden) $('#quick-q').focus(); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(runTune);
     $('#season-pick').addEventListener('change', function (e) { S.season = e.target.value; applySeason(); });
+    $('#coinbar').addEventListener('click', function (e) { var g = e.target.closest && e.target.closest('[data-go]'); if (g) { e.preventDefault(); location.hash = g.getAttribute('data-go'); } });
     $('#mq-toggle').addEventListener('click', function () { var on = $('#marquee').classList.toggle('paused'); $('#coinbar').classList.toggle('paused', on); this.textContent = on ? '播放' : '暫停'; this.setAttribute('aria-pressed', String(on)); });
     $('#demo-bar').hidden = !GZ.demo;
     renderFoot();
