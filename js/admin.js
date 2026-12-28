@@ -155,10 +155,10 @@
   }
   function lineOptions() {
     return ['<option value="">請選擇</option>'].concat(GZ.regionsAll.map(function (r) {
-      return '<optgroup label="' + esc(r.name) + (r.show ? '' : '（前台隱藏中）') + '">' + r.lines.map(function (l) { return '<option value="' + esc(l.key) + '"' + (D().line === l.key ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') + '</optgroup>';
+      return '<optgroup label="' + esc(r.name) + (r.show ? '' : '（前台隱藏中）') + '">' + r.lines.map(function (l) { var a = (r.areas || []).filter(function (x) { return x.key === l.area; })[0]; return '<option value="' + esc(l.key) + '"' + (D().line === l.key ? ' selected' : '') + '>' + (a ? esc(a.name) + '・' : '') + esc(l.name) + '</option>'; }).join('') + '</optgroup>';
     }));
   }
-  function lineInfo(key) { var out = null; GZ.regionsAll.forEach(function (r) { r.lines.forEach(function (l) { if (l.key === key) out = { region: r, line: l }; }); }); return out; }
+  function lineInfo(key) { var out = null; GZ.regionsAll.forEach(function (r) { r.lines.forEach(function (l) { if (l.key === key) out = { region: r, line: l, area: (r.areas || []).filter(function (a) { return a.key === l.area; })[0] || null }; }); }); return out; }
   function nextDate(t) { var today = new Date().toISOString().slice(0, 10); var d = t.departures.filter(function (x) { return x.date >= today; })[0]; return d ? d.date : ''; }
 
   /* ---------- 行程列表 ---------- */
@@ -178,7 +178,7 @@
       return '<tr' + (t.published ? '' : ' class="is-off"') + '><td class="adm-ord"><button type="button" data-act="tup" data-id="' + t.id + '" aria-label="往前移"' + (i === 0 ? ' disabled' : '') + '>↑</button><button type="button" data-act="tdown" data-id="' + t.id + '" aria-label="往後移"' + (i === list.length - 1 ? ' disabled' : '') + '>↓</button></td>' +
         '<td><img class="adm-pic" src="' + esc(imgSrc(t.card)) + '" alt=""></td>' +
         '<td><b>' + esc(t.title) + '</b><small class="num">SH' + t.id + (t.sample ? '・範例行程' : '') + '</small>' + (warn ? '<small class="adm-warn">' + warn + '</small>' : '') + '</td>' +
-        '<td>' + (li ? esc(li.region.name) + ' › ' + esc(li.line.name) : '—') + '</td><td>' + esc(t.daysText || t.days + ' 天') + '</td>' +
+        '<td>' + (li ? esc(li.region.name) + ' › ' + (li.area ? esc(li.area.name) + ' › ' : '') + esc(li.line.name) : '—') + '</td><td>' + esc(t.daysText || t.days + ' 天') + '</td>' +
         '<td>' + (t.departures.length ? t.departures.length + ' 團' + (go ? '・已成團 ' + go : '') + (sale ? '・特價 ' + sale : '') + (nd ? '<small>最近 ' + APP.slash(nd) + '</small>' : '') : '<span class="muted">尚未排團期</span>') + '</td>' +
         '<td><label class="adm-switch"><input type="checkbox" data-pub="' + t.id + '"' + (t.published ? ' checked' : '') + '><span>' + (t.published ? '上架中' : '未上架') + '</span></label></td>' +
         '<td class="adm-ops">' + ops + '</td></tr>';
@@ -318,19 +318,24 @@
     return o;
   }
   var LISTS = {
-    regions: { title: '地區與線別', add: '＋ 新增地區', intro: '地區就是主選單最上面那一排；線別是地區底下的第二層。順序就是選單的順序。把「在前台顯示」取消，整個地區（含底下行程）會先從前台收起來，資料都還在。',
-      blank: function () { return { key: 'r' + Date.now().toString(36), name: '', en: '', img: 'canyon.jpg', intro: '', show: true, lines: [] }; },
+    regions: { title: '地區與線別', add: '＋ 新增地區', intro: '地區就是主選單最上面那一排；線別是地區底下的國家或路線。地區可以再加「分區」當中間那一層（例：歐洲 › 南歐 › 義大利），每條線別選好它屬於哪個分區；沒有分區的地區就維持兩層。順序就是選單的順序。把「在前台顯示」取消，整個地區（含底下行程）會先從前台收起來，資料都還在。',
+      blank: function () { return { key: 'r' + Date.now().toString(36), name: '', en: '', img: 'canyon.jpg', intro: '', show: true, areas: [], lines: [] }; },
       head: function (x) { return (x.name || '新地區') + (x.show ? '' : '（前台隱藏中）'); },
       body: function (p, x) {
         return inp(p + 'name', '地區名稱', { req: true, ph: '例：日本' }) + inp(p + 'en', '英文小標', { ph: '例：JAPAN' }) + inp(p + 'intro', '一句話介紹', { cls: 'span-2' }) + imgField(p + 'img', '地區照片') +
+          '<div class="adm-lines span-2"><span class="adm-lab">分區（中間那一層，可以不設）</span>' + (x.areas = x.areas || []).map(function (a, j) {
+            var n = x.lines.filter(function (l) { return l.area === a.key; }).length;
+            return '<div class="adm-line"><input type="text" data-p="' + p + 'areas.' + j + '.name" value="' + val(a.name) + '" placeholder="分區名稱，例：南歐" aria-label="分區名稱"><input type="text" data-p="' + p + 'areas.' + j + '.en" value="' + val(a.en) + '" placeholder="英文小標，例：SOUTHERN EUROPE" aria-label="分區英文小標"><span class="muted">' + n + ' 條線別</span><button type="button" data-act="up" data-p="' + p + 'areas.' + j + '"' + (j ? '' : ' disabled') + '>↑</button><button type="button" data-act="down" data-p="' + p + 'areas.' + j + '"' + (j < x.areas.length - 1 ? '' : ' disabled') + '>↓</button><button type="button" data-act="delarea" data-p="' + p + 'areas.' + j + '">刪除</button></div>';
+          }).join('') + '<button type="button" class="btn btn-outline btn-sm" data-act="addarea" data-p="' + p + 'areas">＋ 新增分區</button></div>' +
           '<div class="adm-lines span-2"><span class="adm-lab">線別</span>' + x.lines.map(function (l, j) {
             var n = GZ.toursAll.filter(function (t) { return t.line === l.key; }).length;
-            return '<div class="adm-line"><input type="text" data-p="' + p + 'lines.' + j + '.name" value="' + val(l.name) + '" placeholder="線別名稱，例：北海道" aria-label="線別名稱"><span class="muted">' + n + ' 條行程</span><button type="button" data-act="up" data-p="' + p + 'lines.' + j + '"' + (j ? '' : ' disabled') + '>↑</button><button type="button" data-act="down" data-p="' + p + 'lines.' + j + '"' + (j < x.lines.length - 1 ? '' : ' disabled') + '>↓</button><button type="button" data-act="delline" data-p="' + p + 'lines.' + j + '">刪除</button></div>' + imgField(p + 'lines.' + j + '.img', '「' + esc(l.name || '新線別') + '」頁首照片');
+            return '<div class="adm-line"><input type="text" data-p="' + p + 'lines.' + j + '.name" value="' + val(l.name) + '" placeholder="線別名稱，例：北海道" aria-label="線別名稱">' + (x.areas.length ? '<select data-p="' + p + 'lines.' + j + '.area" aria-label="所屬分區"><option value="">不分區</option>' + x.areas.map(function (a) { return '<option value="' + esc(a.key) + '"' + (l.area === a.key ? ' selected' : '') + '>' + esc(a.name || '新分區') + '</option>'; }).join('') + '</select>' : '') + '<span class="muted">' + n + ' 條行程</span><button type="button" data-act="up" data-p="' + p + 'lines.' + j + '"' + (j ? '' : ' disabled') + '>↑</button><button type="button" data-act="down" data-p="' + p + 'lines.' + j + '"' + (j < x.lines.length - 1 ? '' : ' disabled') + '>↓</button><button type="button" data-act="delline" data-p="' + p + 'lines.' + j + '">刪除</button></div>' + imgField(p + 'lines.' + j + '.img', '「' + esc(l.name || '新線別') + '」頁首照片');
           }).join('') + '<button type="button" class="btn btn-outline btn-sm" data-act="addline" data-p="' + p + 'lines">＋ 新增線別</button></div>' +
           '<div class="adm-checks span-2">' + chk(p + 'show', '在前台顯示這個地區') + '</div>';
       },
-      check: function (l) { var bad = ''; l.forEach(function (r) { if (!String(r.name).trim()) bad = '有地區還沒填名稱'; r.lines.forEach(function (x) { if (!String(x.name).trim()) bad = '「' + r.name + '」有線別還沒填名稱'; }); }); return bad; },
-      clean: function (l) { return l.map(function (r) { return { key: r.key, name: r.name.trim(), en: r.en, img: r.img, intro: r.intro, show: r.show !== false, shot: r.shot || '', lines: r.lines.map(function (x) { return { key: x.key, name: x.name.trim(), en: x.en || '', img: x.img || '', shot: x.shot || '' }; }) }; }); },
+      check: function (l) { var bad = ''; l.forEach(function (r) { if (!String(r.name).trim()) bad = '有地區還沒填名稱'; r.lines.forEach(function (x) { if (!String(x.name).trim()) bad = '「' + r.name + '」有線別還沒填名稱'; }); (r.areas || []).forEach(function (x) { if (!String(x.name).trim()) bad = '「' + r.name + '」有分區還沒填名稱'; }); }); return bad; },
+      clean: function (l) { return l.map(function (r) { return { key: r.key, name: r.name.trim(), en: r.en, img: r.img, intro: r.intro, show: r.show !== false, shot: r.shot || '', areas: (r.areas || []).map(function (a) { return { key: a.key, name: a.name.trim(), en: a.en || '' }; }),
+        lines: r.lines.map(function (x) { var ok = (r.areas || []).some(function (a) { return a.key === x.area; }); return { key: x.key, name: x.name.trim(), en: x.en || '', img: x.img || '', shot: x.shot || '', area: ok ? x.area : '' }; }) }; }); },
       canDel: function (x) { var n = GZ.toursAll.filter(function (t) { return t.region === x.key; }).length; return n ? '「' + x.name + '」底下還有 ' + n + ' 條行程，請先把行程移到別的線別或刪除' : ''; } },
     slides: { title: '首頁大橫幅', add: '＋ 新增一張橫幅', intro: '首頁最上面會自動輪播的大圖，照這裡的順序每 8 秒淡入淡出換一張。遇到節慶檔期時，第一張會自動換成那個檔期的橫幅（在「節慶檔期」分頁設定）。連到已下架行程的橫幅，前台會自動略過。',
       blank: function () { return { img: 'canyon.jpg', kicker: '', title: '', text: '', href: '#tours', cta: '看行程與團期', show: true, sale: false }; },
@@ -447,6 +452,8 @@
       else if (act === 'addday') { D().itinerary.push({ city: '', title: '', text: '', meals: ['', '', ''], hotel: '' }); A.draft.dirty = true; paint(); }
       else if (act === 'additem') { D().list.push(LISTS[A.draft.kind].blank()); A.draft.dirty = true; paint(); }
       else if (act === 'addline') { get(D(), p).push({ key: 'l' + Date.now().toString(36), name: '' }); A.draft.dirty = true; paint(); }
+      else if (act === 'addarea') { get(D(), p).push({ key: 'a' + Date.now().toString(36), name: '', en: '' }); A.draft.dirty = true; paint(); }
+      else if (act === 'delarea') { var qa = parent(), ak = qa.arr[qa.i].key; D().list.forEach(function (r) { if (r.areas === qa.arr) r.lines.forEach(function (l) { if (l.area === ak) l.area = ''; }); }); qa.arr.splice(qa.i, 1); A.draft.dirty = true; paint(); }
       else if (act === 'delline') { var q = parent(), n = GZ.toursAll.filter(function (x) { return x.line === q.arr[q.i].key; }).length; if (n) { toast('這條線別底下還有 ' + n + ' 條行程，請先把行程移到別的線別或刪除'); return; } q.arr.splice(q.i, 1); A.draft.dirty = true; paint(); }
       else if (act === 'sure') { var why = LISTS[A.draft.kind].canDel(get(D(), p)); if (why) { toast(why); return; } A.confirm = p; paint(); }
       else if (act === 'del') { var d = parent(); d.arr.splice(d.i, 1); A.confirm = ''; A.draft.dirty = true; paint(); }

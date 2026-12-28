@@ -61,7 +61,18 @@
   /* ---------- 資料查詢 ---------- */
   var tourById = function (id) { return GZ.tours.filter(function (t) { return t.id === Number(id); })[0]; };
   var regionOf = function (key) { return GZ.regions.filter(function (r) { return r.key === key; })[0]; };
-  var lineOf = function (key) { var out = null; GZ.regions.forEach(function (r) { r.lines.forEach(function (l) { if (l.key === key) out = { region: r, line: l }; }); }); return out; };
+  /* 分區：地區與線別中間的那一層（歐洲 › 南歐 › 義大利）。地區沒有設分區時，就維持兩層 */
+  function lineArea(r, l) { return (r.areas || []).filter(function (a) { return a.key === l.area; })[0] || null; }
+  var lineOf = function (key) { var out = null; GZ.regions.forEach(function (r) { r.lines.forEach(function (l) { if (l.key === key) out = { region: r, line: l, area: lineArea(r, l) }; }); }); return out; };
+  var areaOf = function (key) { var out = null; GZ.regions.forEach(function (r) { (r.areas || []).forEach(function (a) { if (a.key === key) out = { region: r, area: a, lines: r.lines.filter(function (l) { return l.area === a.key; }) }; }); }); return out; };
+  function areaGroups(r) {
+    if (!r.areas || !r.areas.length) return [{ area: null, lines: r.lines }];
+    var gs = r.areas.map(function (a) { return { area: a, lines: r.lines.filter(function (l) { return l.area === a.key; }) }; }).filter(function (g) { return g.lines.length; });
+    var rest = r.lines.filter(function (l) { return !lineArea(r, l); });
+    if (rest.length) gs.push({ area: null, lines: rest });
+    return gs;
+  }
+  function crumbTo(l) { return '<a href="#home">首頁</a> › <a href="#r-' + l.region.key + '">' + esc(l.region.name) + '</a> › ' + (l.area ? '<a href="#a-' + l.area.key + '">' + esc(l.area.name) + '</a> › ' : ''); }
   var seriesOf = function (key) { return GZ.series.filter(function (s) { return s.key === key; })[0]; };
   var code = function (t) { return 'SH' + t.id; };
   var groupNo = function (t, d) { return code(t) + '-' + d.date.replace(/-/g, '').slice(2); };
@@ -80,7 +91,8 @@
   var RAW = { tours: BUILTIN.tours, regions: BUILTIN.regions, series: BUILTIN.series, campaigns: BUILTIN.campaigns, seasons: BUILTIN.seasons };
   function normRegion(r) {
     return { key: str(r.key), name: str(r.name) || '未命名地區', en: str(r.en), img: str(r.img) || (str(r.shot) ? '' : 'canyon.jpg'), shot: str(r.shot), intro: str(r.intro), show: r.show !== false,
-      lines: (Array.isArray(r.lines) ? r.lines : []).filter(function (l) { return l && keyOk(l.key); }).map(function (l) { return { key: str(l.key), name: str(l.name) || '未命名線別', en: str(l.en), img: str(l.img), shot: str(l.shot) }; }) };
+      areas: (Array.isArray(r.areas) ? r.areas : []).filter(function (a) { return a && keyOk(a.key); }).map(function (a) { return { key: str(a.key), name: str(a.name) || '未命名分區', en: str(a.en) }; }),
+      lines: (Array.isArray(r.lines) ? r.lines : []).filter(function (l) { return l && keyOk(l.key); }).map(function (l) { return { key: str(l.key), name: str(l.name) || '未命名線別', en: str(l.en), img: str(l.img), shot: str(l.shot), area: str(l.area) }; }) };
   }
   function normSeries(x) { var name = str(x.name) || '未命名產品線'; return { key: str(x.key), kind: x.kind === 'theme' ? 'theme' : 'line', name: name, short: str(x.short) || name, img: str(x.img) || 'canyon.jpg', color: safeColor(x.color), tagline: str(x.tagline), desc: str(x.desc) }; }
   function normSlide(c) { return { img: str(c.img) || 'canyon.jpg', kicker: str(c.kicker), title: str(c.title), text: str(c.text), href: safeHref(c.href), cta: str(c.cta) || '看行程', show: c.show !== false, sale: !!c.sale }; }
@@ -132,7 +144,7 @@
   }
 
   /* ---------- 狀態（重新發布時由 claude.hot 帶回） ---------- */
-  var F0 = { region: '', line: '', series: '', month: '', days: '', q: '', open: false, go: false, sort: 'date' };
+  var F0 = { region: '', area: '', line: '', series: '', month: '', days: '', q: '', open: false, go: false, sort: 'date' };
   var S = {
     sel: {},
     f: JSON.parse(JSON.stringify(F0)),
@@ -222,25 +234,29 @@
   }
   function priceCell(d) { return (d.was ? '<s class="was">' + money(d.was) + '</s>' : '') + money(d.price); }
   function hasSale(t) { return deps(t).some(function (d) { return d.was && canBook(d); }); }
-  function pathText(t) { var l = lineOf(t.line); return esc(l.region.name) + ' › ' + esc(l.line.name); }
+  function pathText(t) { var l = lineOf(t.line); return esc(l.region.name) + ' › ' + (l.area ? esc(l.area.name) + ' › ' : '') + esc(l.line.name); }
   function saleTag(t) { return hasSale(t) ? '<span class="card-sale">特價</span>' : ''; }
-  function priceHtml(t, noTag) { var p = minPrice(t); return p === null ? '<span class="price ask">團期・費用洽詢</span>' : (hasSale(t) && !noTag ? '<span class="sale-tag">特價</span>' : '') + '<span class="price"><i>NT$</i>' + Number(p).toLocaleString('en-US') + '<small>起／人</small></span>'; }
+  function priceHtml(t, noTag) { var p = minPrice(t), m = magOf(t); return p === null ? (m && m.plan ? '<span class="price"><i>' + esc(m.plan.label) + ' NT$</i>' + Number(m.plan.n).toLocaleString('en-US') + '<small>起／人</small></span>' : '<span class="price ask">' + (m && m.priceText ? esc(m.priceText) : '團期・費用洽詢') + '</span>') : (hasSale(t) && !noTag ? '<span class="sale-tag">特價</span>' : '') + '<span class="price"><i>NT$</i>' + Number(p).toLocaleString('en-US') + '<small>起／人</small></span>'; }
   function dateChips(t, n) {
     var list = deps(t).filter(canBook).slice(0, n);
     return list.length ? '<span class="chips-d">' + list.map(function (d) { return '<a class="chip-d ' + STATUS[d.status][1] + '" href="#tour-' + t.id + '" data-pickdate="' + t.id + '|' + d.date + '" title="' + STATUS[d.status][0] + '">' + md(d.date) + '（' + parts(d.date).w + '）</a>'; }).join('') + (deps(t).length > n ? '<span class="chip-more">共 ' + deps(t).length + ' 個團期</span>' : '') + '</span>' : '';
   }
 
   /* ---------- 主選單：歐洲／美洲／亞洲／主題旅遊，各自展開一整片選單 ---------- */
-  function miniCard(t) { return '<a class="mini" href="#tour-' + t.id + '"><span class="mini-img">' + frame(t.card, t.title, '800×600') + '</span><span class="mini-copy"><b>' + esc(t.title) + '</b><small>' + daysText(t) + (minPrice(t) !== null ? '・' + money(minPrice(t)) + ' 起' : '・洽詢') + '</small></span></a>'; }
+  function miniCard(t) { return '<a class="mini" href="#tour-' + t.id + '"><span class="mini-img">' + frame(t.card, t.title, '800×600') + '</span><span class="mini-copy"><b>' + esc(t.title) + '</b><small>' + daysText(t) + (minPrice(t) !== null ? '・' + money(minPrice(t)) + ' 起' : '・' + (magOf(t) && magOf(t).plan ? esc(magOf(t).plan.label) + ' ' + money(magOf(t).plan.n) + ' 起' : magOf(t) && magOf(t).priceText ? esc(magOf(t).priceText) : '洽詢')) + '</small></span></a>'; }
   function megaItem(label, head, links, feat) {
-    return '<li class="has-mega"><button type="button" class="nav-btn" aria-expanded="false">' + label + '</button><div class="mega"><div class="mega-in">' + head + '<ul class="mega-lines">' + links + '</ul><div class="mega-feat">' + feat + '</div></div></div></li>';
+    return '<li class="has-mega"><button type="button" class="nav-btn" aria-expanded="false">' + label + '</button><div class="mega"><div class="mega-in">' + head + '<ul class="mega-lines' + (links.indexOf('mega-grp') > -1 ? ' has-areas' : '') + '">' + links + '</ul><div class="mega-feat">' + feat + '</div></div></div></li>';
   }
   function renderNav() {
     var html = GZ.regions.map(function (r) {
       var tours = GZ.tours.filter(function (t) { return t.region === r.key; });
       return megaItem(esc(r.name),
         '<div class="mega-head"><p class="mega-en">' + esc(r.en) + '</p><p class="mega-name">' + esc(r.name) + '</p><p class="mega-intro">' + esc(r.intro) + '</p><a class="more" href="#r-' + r.key + '">' + esc(r.name) + '全部行程</a></div>',
-        r.lines.map(function (l) { var n = tours.filter(function (t) { return t.line === l.key; }).length; return '<li><a href="#l-' + l.key + '"><b>' + esc(l.name) + '</b><small>' + (n ? n + ' 條行程' : '規劃中') + '</small></a></li>'; }).join(''),
+        (function () {
+          var li = function (l) { var n = tours.filter(function (t) { return t.line === l.key; }).length; return '<li><a href="#l-' + l.key + '"><b>' + esc(l.name) + '</b><small>' + (n ? n + ' 條行程' : '規劃中') + '</small></a></li>'; };
+          if (!r.areas.length) return r.lines.map(li).join('');
+          return areaGroups(r).map(function (g) { return '<li class="mega-grp">' + (g.area ? '<a class="mega-area" href="#a-' + g.area.key + '"><b>' + esc(g.area.name) + '</b><small>' + esc(g.area.en) + '</small></a>' : '<span class="mega-area"><b>其他</b></span>') + '<ul>' + g.lines.map(li).join('') + '</ul></li>'; }).join('');
+        })(),
         tours.slice(0, 2).map(miniCard).join(''));
     }).join('');
     html += megaItem('主題旅遊',
@@ -373,21 +389,44 @@
     }).join('') + '</tbody>';
     $$('[data-pick]', el).forEach(function (b) { b.addEventListener('click', function () { selectDate(t, b.getAttribute('data-pick')); }); });
   }
+  /* ---------- 早鳥優惠：出發前幾天以前付訂，兩人同行的第二人減多少（級距在 js/data.js 的 GZ.early） ---------- */
+  function daysTo(iso) { var a = parts(todayIso()), b = parts(iso); return Math.round((new Date(b.y, b.m - 1, b.d) - new Date(a.y, a.m - 1, a.d)) / 864e5); }
+  function earlyTour(t) { var e = GZ.early; return !!(e && e.tiers && t && e.regions.indexOf(t.region) > -1); }
+  function earlyFor(t, d) {
+    if (!earlyTour(t) || !d || d.was || !canBook(d)) return null;
+    var left = daysTo(d.date), hit = GZ.early.tiers.filter(function (x) { return left >= x[0]; })[0];
+    return hit ? { days: hit[0], off: hit[1], until: addDays(d.date, -hit[0]) } : null;
+  }
+  var EARLY_RULES = '以訂金入帳日計算；每兩位同行旅客減一次（第 2、4、6 位），一人報名不適用；特價團不適用；可以和安可幣一起用';
+  function earlyHtml(t, d) {
+    if (!earlyTour(t)) return '';
+    var now = earlyFor(t, d), left = daysTo(d.date);
+    return '<div class="early"><p class="early-h"><b>早鳥優惠</b><span>兩人同行，第二人現折</span><i>' + md(d.date) + '（' + parts(d.date).w + '）出發這一團</i></p>' +
+      (d.was ? '<p class="early-off">這一團是特價團，不適用早鳥優惠</p>' :
+        '<ol class="early-t">' + GZ.early.tiers.map(function (x) {
+          var cls = now && now.days === x[0] ? ' class="is-on"' : left < x[0] ? ' class="is-past"' : '';
+          return '<li' + cls + '><i>出發前 ' + x[0] + ' 天</i><b class="num">' + money(x[1]) + '</b><span>' + (left < x[0] ? '已截止' : md(addDays(d.date, -x[0])) + ' 前付訂') + '</span></li>';
+        }).join('') + '</ol>' + (now ? '<p class="early-now">今天報名並付訂，第二人減 <b class="num">' + money(now.off) + '</b></p>' : '<p class="early-off">這一團離出發不到 ' + GZ.early.tiers[GZ.early.tiers.length - 1][0] + ' 天，早鳥優惠已截止</p>')) +
+      '<p class="early-fine">' + EARLY_RULES + '</p></div>';
+  }
   function renderBuybox(t) {
     var box = $('#buybox'), bar = $('#buybar'); if (!box) return;
     if (!deps(t).length) {
-      box.innerHTML = '<p class="bb-label">出發團期與費用</p><p class="bb-price ask">洽詢專員</p><p class="bb-sub">按出發日期、人數與方案確認報價。</p>' +
+      var bm = magOf(t), bp = bm && bm.plan ? esc(bm.plan.label) + ' ' + money(bm.plan.n) + ' 起' : bm && bm.priceText ? esc(bm.priceText) : '洽詢專員';
+      box.innerHTML = '<p class="bb-label">出發團期與費用</p><p class="bb-price ask">' + bp + '</p><p class="bb-sub">' + (bm && (bm.plan || bm.priceText) ? esc(bm.plan ? bm.plan.note : bm.season + '，' + bm.limit) : '按出發日期、人數與方案確認報價。') + '</p>' +
         '<a class="btn btn-primary btn-block" href="#contact" data-trip="' + esc(t.title) + '">詢問這個行程</a><a class="btn btn-line btn-block" href="' + esc(GZ.links.line) + '" target="_blank" rel="noopener">LINE 諮詢</a>';
-      if (bar) bar.innerHTML = '<span class="bar-info"><small>出發團期與費用</small><b>洽詢專員</b></span><a class="btn btn-red" href="#contact" data-trip="' + esc(t.title) + '">詢問這個行程</a>';
+      if (bar) bar.innerHTML = '<span class="bar-info"><small>出發團期與費用</small><b>' + bp + '</b></span><a class="btn btn-red" href="#contact" data-trip="' + esc(t.title) + '">詢問這個行程</a>';
       return;
     }
     var d = depOf(t, selected(t)), st = STATUS[d.status];
     box.innerHTML = '<p class="bb-label">已選團期<span class="num">' + groupNo(t, d) + '</span></p><p class="bb-date">' + slash(d.date) + '<small>（' + parts(d.date).w + '）出發</small></p>' +
       '<p class="bb-sub">' + slash(addDays(d.date, t.days - 1)) + ' 回到台灣 · <span class="pill ' + st[1] + '">' + st[0] + '</span></p>' +
       '<p class="bb-price">' + (d.was ? '<s class="was">原價 ' + money(d.was) + '</s>' : '') + money(d.price) + '<small> ／人</small></p><p class="bb-sub">訂金 ' + money(t.deposit) + '／人 · 可售 ' + d.avail + ' 席</p>' +
+      (earlyFor(t, d) ? '<button type="button" class="bb-early" data-scroll="early-box"><b>早鳥優惠</b>' + md(earlyFor(t, d).until) + ' 前付訂，第二人減 ' + money(earlyFor(t, d).off) + '</button>' : '') +
       '<a class="btn btn-red btn-block" href="#booking" data-book="' + t.id + '">' + (d.status === 'wait' ? '登記候補' : d.status === 'plan' ? '預約登記' : '立即報名') + '</a>' +
       '<a class="btn btn-line btn-block" href="' + esc(GZ.links.line) + '" target="_blank" rel="noopener">LINE 諮詢</a><a class="bb-enc" href="#encore"><b>安可幣</b>老朋友介紹，新朋友現省 NT$3,000；介紹人賺 3,000 安可幣</a><ul class="paylogos sm" data-paylogos></ul>';
     renderPay();
+    var eb = $('#early-box'); if (eb) eb.innerHTML = earlyHtml(t, d);
     if (bar) bar.innerHTML = '<span class="bar-info"><small>' + md(d.date) + '（' + parts(d.date).w + '）出發・' + st[0] + '</small><b class="num">' + money(d.price) + '<i>／人</i></b></span><button type="button" class="btn btn-outline" data-scroll="t-dates">改日期</button><a class="btn btn-red" href="#booking" data-book="' + t.id + '">' + (d.status === 'wait' ? '登記候補' : d.status === 'plan' ? '預約登記' : '立即報名') + '</a>';
   }
   var FAQ = [
@@ -407,32 +446,46 @@
      封面（直式封面照＋大字）→ 路線圖與八天行程 → 行程特色跨頁 → 每日行程（點日期換頁）→ 餐食住宿 → 影像出處 */
   var MG_DC = ['#b3915a', '#0b8a4d', '#7a3fc0', '#0f6cc0', '#c7600c', '#cf1f6b', '#b3915a', '#b3915a'];
   var magOf = function (t) { return t && GZ.mag && GZ.mag[t.id] || null; };
+  var CN_NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五'];
+  function mgDaysTitle(m) { return (CN_NUM[m.days.length] || m.days.length) + '天行程'; }
+  function mgDc(m, i) { return (m.dc || MG_DC)[i] || '#b3915a'; }
   function mgH(x) { return esc(x).split('，').map(function (w, i, arr) { return '<span>' + w + (i < arr.length - 1 ? '，' : '') + '</span>'; }).join(''); }
   function mgFig(cls, img, cap, eager) { return '<figure class="' + cls + '">' + frame(img, cap, '', cap || '', eager) + (cap ? '<figcaption>' + esc(cap) + '</figcaption>' : '') + '</figure>'; }
   function mgCover(t, m, l, nd, p, has) {
     return '<header class="mgc"><div class="mgc-bg" aria-hidden="true" style="background-image:url(' + imgSrc(m.cover) + ')"></div>' +
-      '<div class="wrap mgc-in"><figure class="mgc-photo">' + frame(m.cover, t.title, '', t.title + '封面照片', true) + '<figcaption><span>格緻旅行社</span><span>' + esc(m.kicker) + '</span></figcaption></figure>' +
-      '<div class="mgc-copy"><p class="crumb on-dark"><a href="#home">首頁</a> › <a href="#r-' + l.region.key + '">' + esc(l.region.name) + '</a> › <a href="#l-' + l.line.key + '">' + esc(l.line.name) + '</a></p>' +
+      '<div class="wrap mgc-in"><figure class="mgc-photo' + (m.wide ? ' is-bare' : '') + '">' + frame(m.cover, t.title, '', t.title + '封面照片', true) + '<figcaption><span>格緻旅行社</span><span>' + esc(m.kicker) + '</span></figcaption></figure>' +
+      '<div class="mgc-copy"><p class="crumb on-dark">' + crumbTo(l) + '<a href="#l-' + l.line.key + '">' + esc(l.line.name) + '</a></p>' +
       '<p class="mgc-word" aria-hidden="true">' + esc(m.word) + '</p>' +
       '<h1><small>' + esc(m.sub) + '</small>' + esc(m.name) + '</h1><p class="mgc-lead">' + esc(m.lead) + '</p>' +
-      '<ul class="mgc-stats">' + m.stats.map(function (s) { return '<li><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span><i>' + esc(s[2]) + '</i></li>'; }).join('') + '</ul>' +
+      '<ul class="mgc-stats n' + m.stats.length + '">' + m.stats.map(function (s) { return '<li><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span><i>' + esc(s[2]) + '</i></li>'; }).join('') + '</ul>' +
       '<dl class="mgc-facts">' + m.facts.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') +
       '<div><dt>代碼</dt><dd><span class="num">' + code(t) + '</span>　' + daysText(t) + (nd ? '　最近出發 ' + slash(nd.date) + '（' + parts(nd.date).w + '）' : '') + '</dd></div></dl>' +
-      '<div class="mgc-buy"><p class="mgc-price">' + (p === null ? '<b>洽詢專員</b>' : '<small>NT$</small><b class="num">' + Number(p).toLocaleString('en-US') + '</b><span>起／每人</span>') + '</p>' +
+      '<div class="mgc-buy"><p class="mgc-price">' + (p === null ? (m.plan ? '<small>' + esc(m.plan.label) + ' NT$</small><b class="num">' + Number(m.plan.n).toLocaleString('en-US') + '</b><span>起／每人</span>' : '<b class="is-text">' + esc(m.priceText || '洽詢專員') + '</b>') : '<small>NT$</small><b class="num">' + Number(p).toLocaleString('en-US') + '</b><span>起／每人</span>') + '</p>' +
       '<p class="mgc-limit"><b>' + esc(m.limit) + '</b><span>' + esc(m.season) + '</span></p>' +
       (has ? '<button type="button" class="btn btn-red" data-scroll="t-dates">選擇出發日</button>' : '<a class="btn btn-red" href="#contact" data-trip="' + esc(t.title) + '">詢問這個行程</a>') + '</div></div></div></header>';
   }
   function mgOverview(t, m) {
-    return '<section class="mgo" id="t-hl"><div class="wrap"><header class="sh"><p class="sh-en">The Route</p><h2>八天行程</h2><p class="sh-side">點選日期看那一天的詳細行程</p></header>' +
-      '<div class="mgo-in"><figure class="mgo-map"><div class="mgo-mapbox"><img src="' + imgSrc(m.map) + '" alt="' + esc(t.title) + '路線圖" loading="lazy">' +
-      '<div class="mgo-band">' + m.band.map(function (d) { return '<button type="button" data-mgday="' + d + '" aria-label="看第 ' + d + ' 天行程"></button>'; }).join('') + '</div></div>' +
-      '<figcaption>' + esc(m.mapNote) + '。點地圖下方色帶看每日行程</figcaption></figure>' +
+    return '<section class="mgo" id="t-hl"><div class="wrap"><header class="sh"><p class="sh-en">The Route</p><h2>' + mgDaysTitle(m) + '</h2><p class="sh-side">點選日期看那一天的詳細行程</p></header>' +
+      (m.introImg ? '<figure class="mgo-intro">' + frame(m.introImg, m.introCap || '', '', m.introCap || '') + '<figcaption><b>' + mgH(m.introH || '') + '</b>' + (m.introCap ? '<span>' + esc(m.introCap) + '</span>' : '') + '</figcaption></figure>' : '') +
+      '<div class="mgo-in' + (m.wide ? ' is-wide' : '') + '"><figure class="mgo-map"><div class="mgo-mapbox"><img src="' + imgSrc(m.map) + '" alt="' + esc(t.title) + '路線圖" loading="lazy">' +
+      (m.band ? '<div class="mgo-band">' + m.band.map(function (d) { return '<button type="button" data-mgday="' + d + '" aria-label="看第 ' + d + ' 天行程"></button>'; }).join('') + '</div>' : '') + '</div>' +
+      '<figcaption>' + esc(m.mapNote) + (m.band ? '。點地圖下方色帶看每日行程' : '<span class="mgo-swipe">。左右滑動看整張地圖</span>') + '</figcaption></figure>' +
       '<div class="mgo-side"><p class="mgo-lead">' + esc(t.lead) + '</p><ol class="mgo-list">' + m.days.map(function (d, i) {
-        return '<li><button type="button" data-mgday="' + (i + 1) + '" style="--dc:' + MG_DC[i] + '"><b class="num">D' + (i + 1) + '</b><i>' + esc(d.wk) + '</i><span>' + esc(d.short) + '</span><em>' + esc(d.hotel === '—' ? '返台' : d.stay) + '</em></button></li>';
+        return '<li><button type="button" data-mgday="' + (i + 1) + '" style="--dc:' + mgDc(m, i) + '"><b class="num">D' + (i + 1) + '</b><i>' + esc(d.wk) + '</i><span>' + esc(d.short) + '</span><em>' + esc(m.ats ? m.ats[i] : d.hotel === '—' ? '返台' : d.stay) + '</em></button></li>';
       }).join('') + '</ol>' + (t.note ? '<p class="mgo-note">' + esc(t.note) + '</p>' : '') + '</div></div></div></section>';
   }
   function mgFeat(f, i) {
-    var more = f.more || [];
+    var more = f.more || [], top = this && this.wide;
+    var head = '<p class="mgf-no">' + (f.no ? '<b>' + esc(f.no) + '</b><i>/</i>' : '') + '<span>' + esc(f.en) + '</span></p>' +
+      '<p class="mgf-tag">' + (f.tag ? '<span>' + esc(f.tag) + '</span>' : '') + '<button type="button" data-mgday="' + f.day + '">DAY ' + pad(f.day) + ' 行程 ↗</button></p>' +
+      '<h3>' + mgH(f.h) + '</h3>' + (f.sub ? '<p class="mgf-sub">' + esc(f.sub) + '</p>' : '') + (f.p ? '<p class="mgf-p">' + esc(f.p) + '</p>' : '') +
+      (f.list ? '<ul class="mgf-list">' + f.list.map(function (x) { return '<li><i>' + esc(x[0]) + '</i><b>' + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span></li>'; }).join('') + '</ul>' : '');
+    var pics = more.length ? '<div class="mgf-more n' + more.length + '">' + more.map(function (x) { return mgFig('mgf-pic', x[0], x[1]); }).join('') + '</div>' : '';
+    var tail = (f.brands ? '<p class="mgf-brands">' + f.brands.map(function (b) { return '<span>' + esc(b) + '</span>'; }).join('') + '</p>' : '') +
+      (f.h2 ? '<h4>' + mgH(f.h2) + (f.en2 ? '<i>' + esc(f.en2) + '</i>' : '') + '</h4>' : '') + (f.p2 ? '<p class="mgf-p">' + esc(f.p2) + '</p>' : '') + (f.fine ? '<p class="mgf-fine">' + esc(f.fine) + '</p>' : '');
+    /* 寬版（行程書的大圖是橫長條）：照行程書的版面，大圖橫跨整頁，下面左邊是內文、右邊是兩張小圖與第二段 */
+    if (top) return '<article class="mgf is-top' + (i % 2 ? ' is-dark is-flip' : '') + '"><div class="wrap mgf-in">' + mgFig('mgf-main', f.img, f.cap || '') +
+      '<div class="mgf-cols"><div class="mgf-copy">' + head + (f.list ? '' : tail) + '</div><div class="mgf-side">' + pics + (f.list ? tail : '') + '</div></div></div></article>';
     return '<article class="mgf' + (i % 2 ? ' is-dark is-flip' : '') + '"><div class="wrap mgf-in">' + mgFig('mgf-main', f.img, f.cap || '') +
       '<div class="mgf-copy"><p class="mgf-no">' + (f.no ? '<b>' + esc(f.no) + '</b><i>/</i>' : '') + '<span>' + esc(f.en) + '</span></p>' +
       '<p class="mgf-tag">' + (f.tag ? '<span>' + esc(f.tag) + '</span>' : '') + '<button type="button" data-mgday="' + f.day + '">DAY ' + pad(f.day) + ' 行程 ↗</button></p>' +
@@ -443,16 +496,16 @@
       (f.fine ? '<p class="mgf-fine">' + esc(f.fine) + '</p>' : '') + '</div></div></article>';
   }
   function mgFeats(m) {
-    return '<section class="mgfs" id="t-feat"><div class="wrap"><header class="sh"><p class="sh-en">Features</p><h2>行程特色</h2><p class="sh-side">照行程走的順序，一站一個跨頁</p></header></div>' + m.feats.map(mgFeat).join('') + '</section>';
+    return '<section class="mgfs" id="t-feat"><div class="wrap"><header class="sh"><p class="sh-en">Features</p><h2>行程特色</h2><p class="sh-side">照行程走的順序，一站一個跨頁</p></header></div>' + m.feats.map(mgFeat, m).join('') + '</section>';
   }
   function mgDaysSec(m) {
     return '<section class="mgd" id="t-days"><div class="wrap"><header class="sh on-dark"><p class="sh-en">Day by Day</p><h2>每日行程</h2><p class="sh-side">點選日期，翻到那一天的路線、餐食與住宿</p></header>' +
       '<div class="mgd-strip" id="mgd-strip" role="tablist" aria-label="選擇第幾天">' + m.days.map(function (d, i) {
-        return '<button type="button" role="tab" data-mgday="' + (i + 1) + '" data-noscroll style="--dc:' + MG_DC[i] + '"><span class="mgd-th">' + frame(d.hero, '', '', '') + '</span><b class="num">DAY ' + pad(i + 1) + '</b><i>' + esc(d.wk) + '</i><span>' + esc(d.short) + '</span></button>';
+        return '<button type="button" role="tab" data-mgday="' + (i + 1) + '" data-noscroll style="--dc:' + mgDc(m, i) + '"><span class="mgd-th">' + frame(d.hero, '', '', '') + '</span><b class="num">DAY ' + pad(i + 1) + '</b><i>' + esc(d.wk) + '</i><span>' + esc(d.short) + '</span></button>';
       }).join('') + '</div><div class="mgd-stage" id="mgd-stage" aria-live="polite"></div></div></section>';
   }
   function mgFlights(f) {
-    return '<div class="mgd-fl"><h4>' + esc(f.title) + '</h4><div class="table-wrap"><table><thead><tr><th>行程</th><th>航班</th><th>起飛</th><th>抵達</th><th>飛行時間</th></tr></thead><tbody>' +
+    return '<div class="mgd-fl"><h4>' + esc(f.title) + '</h4><div class="table-wrap"><table><thead><tr><th>' + esc(f.col || '行程') + '</th><th>航班</th><th>起飛</th><th>抵達</th><th>飛行時間</th></tr></thead><tbody>' +
       f.rows.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td><b class="num">' + esc(r[1]) + '</b><small>' + esc(r[2]) + '</small></td><td>' + esc(r[3]) + '<b class="num">' + esc(r[4]) + '</b></td><td>' + esc(r[5]) + '<b class="num">' + esc(r[6]) + '</b></td><td>' + esc(r[7]) + '</td></tr>'; }).join('') +
       '</tbody></table></div><p class="mgd-fine">' + esc(f.note) + '</p></div>';
   }
@@ -466,14 +519,14 @@
   }
   function mgDay(t, m, n) {
     var d = m.days[n - 1], g = d.grid || [], last = m.days.length, fl = (d.flights ? mgFlights(d.flights) : '') + (d.dates ? mgDates(t) : '');
-    return '<div class="mgd-left"><figure class="mgd-hero">' + frame(d.hero, d.title, '', d.title, true) + '<figcaption><p class="mgd-day" style="--dc:' + MG_DC[n - 1] + '">Day ' + pad(n) + '</p><p class="mgd-places">' + esc(d.wk) + '　/　' + esc(d.places) + '</p><h3>' + mgH(d.title) + '</h3></figcaption></figure>' +
+    return '<div class="mgd-left"><figure class="mgd-hero">' + frame(d.hero, d.title, '', d.title, true) + '<figcaption><p class="mgd-day" style="--dc:' + mgDc(m, n - 1) + '">Day ' + pad(n) + '</p><p class="mgd-places">' + esc(d.wk) + '　/　' + esc(d.places) + '</p><h3>' + mgH(d.title) + '</h3></figcaption></figure>' +
       (g.length ? '<div class="mgd-grid n' + g.length + '">' + g.map(function (x) { return mgFig('mgd-pic', x[0], x[1]); }).join('') + '</div>' : '') + (fl ? '<div class="mgd-under">' + fl + '</div>' : '') + '</div>' +
-      '<div class="mgd-right">' + (d.route ? '<p class="mgd-route">' + d.route.map(esc).join('<i>→</i>') + '</p><p class="mgd-dist">' + esc(d.dist) + '</p>' : '') +
+      '<div class="mgd-right">' + (d.route ? '<p class="mgd-route">' + d.route.map(esc).join('<i>→</i>') + '</p>' : '') + (d.dist ? '<p class="mgd-dist">' + esc(d.dist) + '</p>' : '') +
       d.blocks.map(function (b) { return '<div class="mgd-b"><h4><b>' + esc(b[0]) + '</b>' + (b[1] ? '<span>' + esc(b[1]) + '</span>' : '') + '</h4><p>' + esc(b[2]) + '</p></div>'; }).join('') +
       '<dl class="mgd-meals"><div><dt>早餐</dt><dd>' + esc(d.meals[0]) + '</dd></div><div><dt>午餐</dt><dd>' + esc(d.meals[1]) + '</dd></div><div><dt>晚餐</dt><dd>' + esc(d.meals[2]) + '</dd></div></dl>' +
       '<p class="mgd-stay"><span>住宿</span><b>' + esc(d.stay) + '</b></p>' + (d.fine ? '<p class="mgd-fine">' + esc(d.fine) + '</p>' : '') +
       '<p class="mgd-nav">' + (n > 1 ? '<button type="button" data-mgday="' + (n - 1) + '">← Day ' + pad(n - 1) + '</button>' : '<span></span>') + '<span class="num">' + pad(n) + ' / ' + pad(last) + '</span>' +
-      (n < last ? '<button type="button" data-mgday="' + (n + 1) + '">Day ' + pad(n + 1) + ' →</button>' : '<button type="button" data-scroll="t-dates">選擇出發日 →</button>') + '</p></div>';
+      (n < last ? '<button type="button" data-mgday="' + (n + 1) + '">Day ' + pad(n + 1) + ' →</button>' : '<button type="button" data-scroll="t-dates">' + (deps(t).length ? '選擇出發日' : '團期與費用') + ' →</button>') + '</p></div>';
   }
   function mgShow(n, scroll) {
     var t = CUR_TOUR, m = magOf(t), st = $('#mgd-stage'); if (!m || !st) return;
@@ -486,11 +539,12 @@
   function mgTable(m) {
     return '<div class="mgs-two">' + m.stays.map(function (s) { return '<div><p class="mgs-n"><b>' + esc(s[0]) + '</b><i>晚</i><span>' + esc(s[1]) + '</span></p><p class="mgs-tag">' + esc(s[2]) + '</p><p class="mgs-p">' + esc(s[3]) + '</p></div>'; }).join('') + '</div>' +
       '<h3>特色餐桌</h3><ul class="mgt">' + m.table.items.map(function (x) {
-        return '<li>' + (x[4] ? '<span class="mgt-img">' + frame(x[4], x[1], '', x[1] + '（AI 示意）') + '</span>' : '<span class="mgt-img is-none" aria-hidden="true">' + esc(x[0].split(' ')[0]) + '</span>') +
+        return '<li>' + (x[4] ? '<span class="mgt-img">' + frame(x[4], x[1], '', x[1] + (m.table.alt || '（AI 示意）')) + '</span>' : '<span class="mgt-img is-none" aria-hidden="true">' + esc(x[0].split(' ')[0]) + '</span>') +
           '<div><p class="mgt-tag">' + esc(x[0]) + '</p><p class="mgt-h">' + esc(x[1]) + '<i>' + esc(x[2]) + '</i></p><p class="mgt-p">' + esc(x[3]) + '</p></div></li>';
       }).join('') + '</ul><p class="mgt-fine">' + esc(m.table.count) + '。' + esc(m.table.fine) + '</p>';
   }
   function mgCredits(m) {
+    if (!m.credits) return '';
     return '<section class="mgcr"><div class="wrap"><details><summary>影像出處<span>Fotografie</span></summary><p>' + esc(m.creditNote) + '</p><div class="table-wrap"><table><thead><tr><th>畫面</th><th>攝影者或來源</th><th>授權或圖源</th></tr></thead><tbody>' +
       m.credits.map(function (c) { return '<tr><td>' + esc(c[0]) + '</td><td>' + esc(c[1]) + '</td><td>' + esc(c[2]) + '</td></tr>'; }).join('') + '</tbody></table></div></details></div></section>';
   }
@@ -507,12 +561,12 @@
 
     var m = magOf(t);
     var hero = m ? mgCover(t, m, l, nd, p, has) : '<header class="th"><div class="th-img">' + frame(t.img, t.title + '主視覺', '2400×1350 橫式', l.line.name + '旅行情境照片', true) + '</div><div class="th-shade" aria-hidden="true"></div>' +
-      '<div class="wrap th-in"><p class="crumb on-dark"><a href="#home">首頁</a> › <a href="#r-' + l.region.key + '">' + esc(l.region.name) + '</a> › <a href="#l-' + l.line.key + '">' + esc(l.line.name) + '</a></p>' +
+      '<div class="wrap th-in"><p class="crumb on-dark">' + crumbTo(l) + '<a href="#l-' + l.line.key + '">' + esc(l.line.name) + '</a></p>' +
       '<p class="th-en">' + esc(l.region.en) + (l.line.en ? '　·　' + esc(l.line.en) : '') + '</p><h1>' + phrases(t.title) + '</h1>' +
       '<dl class="th-facts"><div><dt>行程代碼</dt><dd class="num">' + code(t) + '</dd></div><div><dt>旅遊天數</dt><dd>' + daysText(t) + '</dd></div><div><dt>航空公司</dt><dd>' + esc(t.airline) + '</dd></div>' +
       '<div><dt>最近出發</dt><dd>' + (nd ? slash(nd.date) + '（' + parts(nd.date).w + '）' : '洽詢專員') + '</dd></div><div class="is-price"><dt>每人售價</dt><dd>' + (p === null ? '洽詢專員' : '<span class="num">' + money(p) + '</span> 起') + '</dd></div></dl></div></header>';
 
-    var bar = '<div class="tb" id="tb"><div class="wrap tb-in"><a class="tb-back" href="#l-' + l.line.key + '">← ' + esc(l.line.name) + '</a><div class="tb-tabs" role="group" aria-label="頁內導覽">' + (m ? '<button type="button" data-scroll="t-hl">八天行程</button><button type="button" data-scroll="t-feat">行程特色</button>' : '<button type="button" data-scroll="t-hl">設計理念</button>') +
+    var bar = '<div class="tb" id="tb"><div class="wrap tb-in"><a class="tb-back" href="#l-' + l.line.key + '">← ' + esc(l.line.name) + '</a><div class="tb-tabs" role="group" aria-label="頁內導覽">' + (m ? '<button type="button" data-scroll="t-hl">' + mgDaysTitle(m) + '</button><button type="button" data-scroll="t-feat">行程特色</button>' : '<button type="button" data-scroll="t-hl">設計理念</button>') +
       (it.length ? '<button type="button" data-scroll="t-days">每日行程</button><button type="button" data-scroll="t-stay">餐食住宿</button>' : '<button type="button" data-scroll="t-days">完整行程</button>') +
       (has ? '<button type="button" data-scroll="t-dates">出發日期</button>' : '') + '<button type="button" data-scroll="t-ext">延回續玩</button><button type="button" data-scroll="t-book">行前須知</button></div>' +
       '<div class="tb-act">' + favBtn(t, 'on-light') + (has ? '<button type="button" class="btn btn-red btn-sm" data-scroll="t-dates">選擇出發日</button>' : '') + '</div></div></div>';
@@ -537,10 +591,11 @@
       '<p class="stay-note">餐食與住宿依最終確認資料為準；如遇客滿或休息，將以同等級安排。</p></div></div></div></section>';
 
     var dates = has ? '<section class="tdates" id="t-dates"><div class="wrap"><header class="sh"><p class="sh-en">Departures &amp; Price</p><h2>出發日期與售價</h2><p class="sh-side">售價依出發日不同；已成團、收訂中、預排團期，狀態照實標示。</p></header>' +
-      '<div class="tdates-grid"><div class="tdates-main"><div class="dates" data-dates="' + t.id + '"></div><details class="group-all" open><summary>全部團期與團號（' + deps(t).length + ' 團）</summary><div class="table-wrap"><table class="board" id="group-table"></table></div></details></div>' +
+      '<div class="tdates-grid"><div class="tdates-main"><div class="dates" data-dates="' + t.id + '"></div><div id="early-box"></div><details class="group-all" open><summary>全部團期與團號（' + deps(t).length + ' 團）</summary><div class="table-wrap"><table class="board" id="group-table"></table></div></details></div>' +
       '<aside class="buybox" id="buybox" aria-live="polite"></aside></div></div></section>' :
-      '<section class="tdates" id="t-dates"><div class="wrap"><div class="tdates-grid"><div class="tdates-main"><header class="sh"><p class="sh-en">Departures &amp; Price</p><h2>出發日期與售價</h2></header><p>這條行程依人數與日期安排出發，請把預計的日期與人數告訴專員。</p></div><aside class="buybox" id="buybox" aria-live="polite"></aside></div></div></section>';
+      '<section class="tdates" id="t-dates"><div class="wrap"><div class="tdates-grid"><div class="tdates-main"><header class="sh"><p class="sh-en">Departures &amp; Price</p><h2>出發日期與售價</h2></header><p>' + (m && m.dateNote ? esc(m.dateNote) : '這條行程依人數與日期安排出發，請把預計的日期與人數告訴專員。') + '</p></div><aside class="buybox" id="buybox" aria-live="polite"></aside></div></div></section>';
 
+    $('#tour-root').classList.toggle('mg-wide', !!(m && m.wide));
     $('#tour-root').innerHTML = hero + bar + (m ? mgOverview(t, m) + mgFeats(m) + mgDaysSec(m) : idea +
       '<section class="tdays" id="t-days"><div class="wrap"><header class="sh"><p class="sh-en">Day by Day</p><h2>' + (it.length ? '每日行程' : '完整行程') + (t.demoItinerary ? '<span class="demo-chip">示範行程</span>' : '') + '</h2><p class="sh-side">' + (it.length ? '共 ' + it.length + ' 天。每一天的路線、餐食與住宿都寫在這裡。' : '') + '</p></header>' +
       (t.note ? '<p class="note">' + esc(t.note) + '</p>' : '') + days + '<div class="btn-row">' + docs + '</div>' +
@@ -548,7 +603,7 @@
       stay + (m ? mgCredits(m) : '') + dates +
       '<section class="ext-band" id="t-ext"><div class="wrap ext-band-in"><div><p class="sh-en">Stay On</p><h2>這一團可以延回</h2><p>跟完 ' + t.days + ' 天還不想回來？報名時告訴我們想多留幾天，團體行程結束後您留在當地繼續玩' + (t.region === 'europe' ? '，可以接上合作的 Trip2EU 歐洲循環巴士再走幾天，或自己慢慢走。' : '，行程自己安排。') + '</p></div><div class="btn-row"><a class="btn btn-light" href="#extend">看怎麼延回</a><a class="btn btn-ghost" href="#contact" data-inquiry="延回續玩" data-trip="' + esc(t.title) + '">詢問延回</a></div></div></section>' +
       '<section class="tfaq" id="t-book"><div class="wrap tfaq-in"><header class="sh"><p class="sh-en">Before You Go</p><h2>關於這趟旅程，想先知道的事</h2></header><div class="faq">' +
-      FAQ.map(function (q, i) { return '<details' + (i ? '' : ' open') + '><summary><span class="num">Q' + (i + 1) + '</span>' + q[0] + '</summary><p>' + q[1] + '</p></details>'; }).join('') +
+      FAQ.concat(earlyTour(t) && has ? [['早鳥優惠怎麼算？', '兩人同行，第二人現折。' + GZ.early.tiers.map(function (x) { return '出發前 ' + x[0] + ' 天以前付訂減 ' + money(x[1]); }).join('，') + '。' + EARLY_RULES]] : []).map(function (q, i) { return '<details' + (i ? '' : ' open') + '><summary><span class="num">Q' + (i + 1) + '</span>' + q[0] + '</summary><p>' + q[1] + '</p></details>'; }).join('') +
       '</div><div class="tfaq-cta"><p>還有其他問題？專員一對一回覆。</p><a class="btn btn-line" href="' + esc(GZ.links.line) + '" target="_blank" rel="noopener">LINE 諮詢</a>' + (has ? '' : ask) + '<a class="tfaq-tel num" href="tel:+886225420560">02-2542-0560</a></div></div></section>' +
       '<section class="sec wrap" id="t-rel"><header class="sh"><p class="sh-en">You May Also Like</p><h2>您可能也想去</h2><a class="more" href="#l-' + l.line.key + '">' + esc(l.line.name) + '全部行程</a></header><div class="cards">' + related.slice(0, 4).map(card).join('') + '</div></section>' +
       '<div class="buybar" id="buybar"></div>';
@@ -562,11 +617,12 @@
     var f = S.f, q = f.q.trim().toLowerCase();
     if (f.region && t.region !== f.region) return false;
     if (f.line && t.line !== f.line) return false;
+    if (f.area) { var la = lineOf(t.line); if (!la || !la.area || la.area.key !== f.area) return false; }
     if (f.series && t.series.indexOf(f.series) < 0) return false;
     if (f.days === 's' && t.days > 7) return false;
     if (f.days === 'm' && (t.days < 8 || t.days > 10)) return false;
     if (f.days === 'l' && t.days < 11) return false;
-    if (q) { var l = lineOf(t.line); if ((t.title + t.lead + t.points.join('') + l.region.name + l.line.name + code(t) + t.series.map(function (k) { return seriesOf(k).name; }).join('')).toLowerCase().indexOf(q) < 0) return false; }
+    if (q) { var l = lineOf(t.line); if ((t.title + t.lead + t.points.join('') + l.region.name + (l.area ? l.area.name : '') + l.line.name + code(t) + t.series.map(function (k) { return seriesOf(k).name; }).join('')).toLowerCase().indexOf(q) < 0) return false; }
     if (f.month || f.open || f.go) {
       return deps(t).some(function (d) { return (!f.month || d.date.indexOf(f.month) === 0) && (!f.open || d.status === 'open' || d.status === 'go' || d.status === 'few') && (!f.go || d.status === 'go'); });
     }
@@ -574,12 +630,16 @@
   }
   function destOptions(cur) {
     return '<option value="">所有目的地</option>' + GZ.regions.map(function (r) {
-      return '<optgroup label="' + esc(r.name) + '"><option value="r:' + r.key + '"' + (cur === 'r:' + r.key ? ' selected' : '') + '>' + esc(r.name) + '全覽</option>' + r.lines.map(function (l) { return '<option value="l:' + l.key + '"' + (cur === 'l:' + l.key ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') + '</optgroup>';
+      return '<optgroup label="' + esc(r.name) + '"><option value="r:' + r.key + '"' + (cur === 'r:' + r.key ? ' selected' : '') + '>' + esc(r.name) + '全覽</option>' + areaGroups(r).map(function (g) {
+        return (g.area ? '<option value="a:' + g.area.key + '"' + (cur === 'a:' + g.area.key ? ' selected' : '') + '>' + esc(g.area.name) + '全部</option>' : '') +
+          g.lines.map(function (l) { return '<option value="l:' + l.key + '"' + (cur === 'l:' + l.key ? ' selected' : '') + '>' + (g.area ? esc(g.area.name) + '・' : '') + esc(l.name) + '</option>'; }).join('');
+      }).join('') + '</optgroup>';
     }).join('');
   }
   function listInfo() {
     var f = S.f, home = '<a href="#home">首頁</a>';
-    if (f.line && lineOf(f.line)) { var l = lineOf(f.line); return { en: l.line.en || l.region.en, h: l.line.name, sub: l.region.intro, img: l.line.img, shot: l.line.shot || l.line.name + '的代表風景', hero: true, crumb: home + ' › <a href="#r-' + l.region.key + '">' + esc(l.region.name) + '</a> › ' + esc(l.line.name) }; }
+    if (f.line && lineOf(f.line)) { var l = lineOf(f.line); return { en: l.line.en || l.region.en, h: l.line.name, sub: l.region.intro, img: l.line.img, shot: l.line.shot || l.line.name + '的代表風景', hero: true, crumb: crumbTo(l) + esc(l.line.name) }; }
+    if (f.area && areaOf(f.area)) { var a = areaOf(f.area), al = a.lines.filter(function (x) { return x.img; })[0]; return { en: a.area.en || a.region.en, h: a.area.name, sub: a.lines.map(function (x) { return x.name; }).join('、'), img: al ? al.img : a.region.img, shot: a.area.name + '的代表風景', hero: true, crumb: home + ' › <a href="#r-' + a.region.key + '">' + esc(a.region.name) + '</a> › ' + esc(a.area.name) }; }
     if (f.region && regionOf(f.region)) { var r = regionOf(f.region); return { en: r.en, h: r.name, sub: r.intro, img: r.img, shot: r.shot, hero: true, crumb: home + ' › ' + esc(r.name) }; }
     if (f.series && seriesOf(f.series)) { var s = seriesOf(f.series); return { en: s.kind === 'line' ? 'PRODUCT LINE' : 'THEME', h: s.name, sub: s.tagline, img: s.img, shot: s.name, hero: true, crumb: home + ' › ' + esc(s.name) }; }
     return { en: 'ALL JOURNEYS', h: f.q ? '搜尋「' + f.q + '」' : '全部行程', sub: '依目的地、主題與出發月份找行程。', img: '', shot: '', hero: false, crumb: home + ' › 全部行程' };
@@ -599,7 +659,7 @@
       '<p class="result-note" id="list-count" aria-live="polite"></p><div class="eds" id="list-rows"></div></div>';
     $('#f-q').value = f.q; $('#f-month').innerHTML = monthOptions(f.month); $('#f-days').value = f.days; $('#f-open').checked = f.open; $('#f-go').checked = f.go; $('#list-sort').value = f.sort;
     $('#f-series').innerHTML = '<option value="">不限主題</option>' + GZ.series.map(function (x) { return '<option value="' + x.key + '"' + (f.series === x.key ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('');
-    $('#f-dest').addEventListener('change', function (e) { var d = e.target.value.split(':'); f.region = ''; f.line = ''; if (d[0] === 'r') f.region = d[1]; if (d[0] === 'l') { f.line = d[1]; f.region = lineOf(d[1]).region.key; } updateList(); });
+    $('#f-dest').addEventListener('change', function (e) { var d = e.target.value.split(':'); f.region = ''; f.line = ''; f.area = ''; if (d[0] === 'r') f.region = d[1]; if (d[0] === 'a') { f.area = d[1]; f.region = areaOf(d[1]).region.key; } if (d[0] === 'l') { f.line = d[1]; f.region = lineOf(d[1]).region.key; } updateList(); });
     $('#f-series').addEventListener('change', function (e) { f.series = e.target.value; updateList(); });
     $('#f-q').addEventListener('input', function (e) { f.q = e.target.value; updateList(true); });
     $('#f-month').addEventListener('change', function (e) { f.month = e.target.value; updateList(); });
@@ -613,10 +673,13 @@
   function updateList(typing) {
     var f = S.f, ti = listInfo(), reg = f.region && regionOf(f.region);
     if (!typing || !$('#list-hero').firstChild) $('#list-hero').innerHTML = pageHero(ti); else $('#list-hero h1').textContent = ti.h;
-    $('#f-dest').innerHTML = destOptions(f.line ? 'l:' + f.line : f.region ? 'r:' + f.region : '');
+    $('#f-dest').innerHTML = destOptions(f.line ? 'l:' + f.line : f.area ? 'a:' + f.area : f.region ? 'r:' + f.region : '');
     var cnt = function (fn) { return GZ.tours.filter(fn).length; };
+    var curArea = f.area || (f.line && lineOf(f.line) && lineOf(f.line).area ? lineOf(f.line).area.key : '');
     $('#list-lines').innerHTML = reg ?
-      '<a class="lchip' + (!f.line ? ' is-on' : '') + '" href="#r-' + reg.key + '">' + esc(reg.name) + '全部<small>' + cnt(function (t) { return t.region === reg.key; }) + '</small></a>' + reg.lines.map(function (l) { var n = cnt(function (t) { return t.line === l.key; }); return '<a class="lchip' + (f.line === l.key ? ' is-on' : '') + (n ? '' : ' is-empty') + '" href="#l-' + l.key + '">' + esc(l.name) + '<small>' + (n || '規劃中') + '</small></a>'; }).join('') :
+      '<a class="lchip' + (!f.line && !f.area ? ' is-on' : '') + '" href="#r-' + reg.key + '">' + esc(reg.name) + '全部<small>' + cnt(function (t) { return t.region === reg.key; }) + '</small></a>' +
+      (reg.areas.length ? areaGroups(reg).filter(function (g) { return g.area; }).map(function (g) { var ks = g.lines.map(function (l) { return l.key; }), n = cnt(function (t) { return ks.indexOf(t.line) > -1; }); return '<a class="lchip is-area' + (curArea === g.area.key ? ' is-on' : '') + (n ? '' : ' is-empty') + '" href="#a-' + g.area.key + '">' + esc(g.area.name) + '<small>' + (n || '規劃中') + '</small></a>'; }).join('') + '<span class="lchip-sep" aria-hidden="true"></span>' : '') +
+      reg.lines.filter(function (l) { return !curArea || l.area === curArea; }).map(function (l) { var n = cnt(function (t) { return t.line === l.key; }); return '<a class="lchip' + (f.line === l.key ? ' is-on' : '') + (n ? '' : ' is-empty') + '" href="#l-' + l.key + '">' + esc(l.name) + '<small>' + (n || '規劃中') + '</small></a>'; }).join('') :
       GZ.regions.map(function (r) { return '<a class="lchip" href="#r-' + r.key + '">' + esc(r.name) + '<small>' + cnt(function (t) { return t.region === r.key; }) + '</small></a>'; }).join('');
     var list = GZ.tours.filter(matchTour), big = 1e12;
     list.sort(function (a, b) {
@@ -733,7 +796,7 @@
     var reg = f.region && regionOf(f.region);
     $('#db-lines-row').hidden = !reg;
     $('#db-lines').innerHTML = reg ? tabBtn('line', '', !f.line, esc(reg.name) + '全部', lRows.length) + reg.lines.map(function (l) {
-      return tabBtn('line', l.key, f.line === l.key, esc(l.name), cnt(lRows, function (x) { return x.t.line === l.key; }));
+      var la = lineArea(reg, l); return tabBtn('line', l.key, f.line === l.key, (la ? '<small>' + esc(la.name) + '</small>' : '') + esc(l.name), cnt(lRows, function (x) { return x.t.line === l.key; }));
     }).join('') : '';
     $('#db-status').innerHTML = tabBtn('status', '', !f.status, '全部狀態', sRows.length) + Object.keys(STATUS).map(function (k) {
       return tabBtn('status', k, f.status === k, '<span class="dot ' + STATUS[k][1] + '"></span>' + STATUS[k][0], cnt(sRows, function (x) { return x.d.status === k; }));
@@ -886,7 +949,11 @@
     $('#home-regions').innerHTML = GZ.regions.map(function (r, i) {
       var tours = GZ.tours.filter(function (t) { return t.region === r.key; }), nd = rows.filter(function (x) { return x.t.region === r.key && canBook(x.d); }).length;
       return '<article class="dest-item"><a class="dest-img" href="#r-' + r.key + '">' + frame(r.img, r.shot, '1200×1500 直式') + '<span class="dest-copy"><span class="dest-no">' + pad(i + 1) + '<i></i>' + esc(r.en) + '</span><b>' + esc(r.name) + '</b><em>' + tours.length + ' 條行程・' + nd + ' 個團期可報名</em></span></a>' +
-        '<ul class="dest-lines">' + r.lines.map(function (l) { var n = tours.filter(function (t) { return t.line === l.key; }).length; return '<li><a href="#l-' + l.key + '"' + (n ? '' : ' class="is-empty"') + '>' + esc(l.name) + '<small>' + (n || '規劃中') + '</small></a></li>'; }).join('') + '</ul></article>';
+        (function () {
+          var a = function (l) { var n = tours.filter(function (t) { return t.line === l.key; }).length; return '<a href="#l-' + l.key + '"' + (n ? '' : ' class="is-empty"') + '>' + esc(l.name) + '<small>' + (n || '規劃中') + '</small></a>'; };
+          if (!r.areas.length) return '<ul class="dest-lines">' + r.lines.map(function (l) { return '<li>' + a(l) + '</li>'; }).join('') + '</ul>';
+          return '<ul class="dest-lines has-areas">' + areaGroups(r).map(function (g) { return '<li class="dest-grp">' + (g.area ? '<a class="dest-area" href="#a-' + g.area.key + '">' + esc(g.area.name) + '</a>' : '<span class="dest-area">其他</span>') + '<span class="dest-sub">' + g.lines.map(a).join('') + '</span></li>'; }).join('') + '</ul>';
+        })() + '</article>';
     }).join('');
     paintFav();
   }
@@ -995,8 +1062,8 @@
   function bkTour() { var t = tourById(S.bk.tour); return t && deps(t).length ? t : bookable()[0]; }
   function bkTotal() {
     var t = bkTour(), d = depOf(t, S.bk.date) || depOf(t, firstOpen(t));
-    var per = S.bk.amount === 'full' ? d.price : t.deposit;
-    return { t: t, d: d, per: per, total: per * S.bk.pax, full: d.price * S.bk.pax };
+    var per = S.bk.amount === 'full' ? d.price : t.deposit, ea = earlyFor(t, d), eoff = ea ? Math.floor(S.bk.pax / 2) * ea.off : 0;
+    return { t: t, d: d, per: per, total: per * S.bk.pax - (S.bk.amount === 'full' ? eoff : 0), full: d.price * S.bk.pax - eoff, early: ea, eoff: eoff };
   }
   function fillBkSelects() {
     var t = bkTour(); S.bk.tour = t.id;
@@ -1018,7 +1085,8 @@
     $('#bk-submit').textContent = '前往付款　' + money(x.total);
     $('#bk-summary').innerHTML = '<p class="sum-title">' + esc(x.t.title) + '</p><dl class="sum"><div><dt>團號</dt><dd class="num">' + groupNo(x.t, x.d) + '</dd></div><div><dt>出發</dt><dd>' + slash(x.d.date) + '（' + parts(x.d.date).w + '）</dd></div>' +
       '<div><dt>回程</dt><dd>' + slash(addDays(x.d.date, x.t.days - 1)) + '</dd></div><div><dt>狀態</dt><dd><span class="pill ' + st[1] + '">' + st[0] + '</span></dd></div>' +
-      '<div><dt>人數・房型</dt><dd>' + S.bk.pax + ' 人・' + esc(S.bk.room) + '</dd></div><div><dt>團費</dt><dd class="num">' + money(x.d.price) + ' × ' + S.bk.pax + '</dd></div><div><dt>團費合計</dt><dd class="num">' + money(x.full) + '</dd></div>' +
+      '<div><dt>人數・房型</dt><dd>' + S.bk.pax + ' 人・' + esc(S.bk.room) + '</dd></div><div><dt>團費</dt><dd class="num">' + money(x.d.price) + ' × ' + S.bk.pax + '</dd></div>' +
+      (x.eoff ? '<div class="sum-early"><dt>早鳥優惠</dt><dd class="num">− ' + money(x.eoff) + '<small>出發前 ' + x.early.days + ' 天，第二人減 ' + money(x.early.off) + (S.bk.pax >= 4 ? ' × ' + Math.floor(S.bk.pax / 2) : '') + '</small></dd></div>' : x.early ? '<div class="sum-early"><dt>早鳥優惠</dt><dd><small>兩人同行，第二人減 ' + money(x.early.off) + '</small></dd></div>' : '') + '<div><dt>團費合計</dt><dd class="num">' + money(x.full) + '</dd></div>' +
       '<div><dt>付款方式</dt><dd>' + METHOD[S.bk.method] + (S.bk.method === 'card' && S.bk.inst !== '1' ? '・' + S.bk.inst + ' 期' : '') + '</dd></div></dl>' +
       '<p class="sum-total"><span>' + (S.bk.amount === 'full' ? '本次應付（全額）' : '本次應付（訂金）') + '</span><b class="num">' + money(x.total) + '</b></p>' +
       (S.bk.amount === 'deposit' ? '<p class="fine">尾款 ' + money(x.full - x.total) + ' 於出發前依專員通知繳清。</p>' : '') +
@@ -1112,6 +1180,7 @@
     CUR_TOUR = null;
     if ((m = /^tour-(\d+)$/.exec(h)) && tourById(m[1])) { view = 'tour'; CUR_TOUR = tourById(m[1]); renderTour(CUR_TOUR); }
     else if ((m = /^r-(.+)$/.exec(h)) && regionOf(m[1])) { view = 'list'; resetF({ region: m[1] }); renderList(); }
+    else if ((m = /^a-(.+)$/.exec(h)) && areaOf(m[1])) { view = 'list'; resetF({ region: areaOf(m[1]).region.key, area: m[1] }); renderList(); }
     else if ((m = /^l-(.+)$/.exec(h)) && lineOf(m[1])) { view = 'list'; resetF({ region: lineOf(m[1]).region.key, line: m[1] }); renderList(); }
     else if ((m = /^s-(.+)$/.exec(h)) && seriesOf(m[1])) { view = 'series'; renderSeries(seriesOf(m[1])); }
     else if (h === 'tours') { view = 'list'; renderList(); }

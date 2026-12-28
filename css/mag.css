@@ -1240,3 +1240,105 @@ label.check a { margin-left: 8px; color: var(--navy); font-weight: 700; }
   .mgd-nav button { padding: 8px 12px; font-size: 14.5px; }
 }
 @media (prefers-reduced-motion: reduce) { .mgd-stage.is-in { animation: none; } .mgf-main img { transition: none; } }
+
+/* ==== 2026-12-28 歐洲三層（地區 › 分區 › 國家）與寬版行程書版面 ==== */
+/* 主選單：分區小標，底下排國家 */
+.mega-lines.has-areas { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 30px; row-gap: 22px; }
+.mega-grp ul { margin: 0; padding: 0; list-style: none; }
+.mega-lines .mega-area { padding: 0 0 9px; border-bottom: 1px solid var(--gold); }
+.mega-lines .mega-area b { font: 500 18px/1.4 var(--f-display); letter-spacing: .16em; color: var(--gold-deep); white-space: nowrap; }
+.mega-lines .mega-area small { overflow: hidden; text-overflow: clip; }
+.mega-lines .mega-area small { font-size: 10.5px; letter-spacing: .16em; }
+.mega-lines a.mega-area:hover b { color: var(--navy); }
+.mega-grp ul a { padding: 10px 0; }
+.mega-grp ul b { font-size: 15.5px; }
+/* 首頁目的地：一列一個分區 */
+.dest-lines.has-areas { grid-template-columns: 1fr; }
+.dest-grp { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.dest-lines .dest-area { display: block; padding: 0; border: 0; font-family: var(--f-display); font-weight: 500; letter-spacing: .12em; color: var(--gold-deep); }
+.dest-sub { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.dest-lines .dest-sub a { display: inline-flex; gap: 5px; padding: 0; border: 0; }
+/* 列表頁：分區分頁在前，國家在後 */
+.lchip.is-area { font-family: var(--f-display); letter-spacing: .14em; }
+.lchip-sep { align-self: center; width: 1px; height: 18px; background: var(--gold); opacity: .7; }
+.db-tab small { margin-right: 6px; font-size: 12px; color: var(--muted); letter-spacing: .08em; }
+
+/* 封面：四個數字、文字版售價 */
+.mgc-stats.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mgc-stats.n4 li { display: flex; flex-direction: column; gap: 8px; padding: 0 12px; }
+.mgc-stats.n4 i { margin-top: 0; }
+.mgc-photo.is-bare figcaption { display: none; }
+.mgo-swipe { display: none; }
+.mgc-stats.n4 b { font-size: clamp(38px, 3.8vw, 54px); }
+.mgc-stats.n4 span { font-size: clamp(15px, 1.4vw, 18.5px); }
+.mgc-stats.n4 i { font-size: 12.5px; letter-spacing: .04em; line-height: 1.6; }
+.mgc-price b.is-text { font: 500 clamp(28px, 3vw, 40px)/1.2 var(--f-display); letter-spacing: .12em; }
+/* 路線總覽：目錄頁的橫幅照片 */
+.mgo .mgo-intro { position: relative; aspect-ratio: 3 / 1; overflow: hidden; margin: 0 0 clamp(26px, 3.6vw, 50px); border-radius: var(--leaf-l) 0; box-shadow: 0 22px 54px rgba(10,23,48,.2); }
+.mgo-intro figcaption { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding: 70px clamp(20px, 3vw, 44px) clamp(16px, 2vw, 28px); background: linear-gradient(transparent, rgba(8,18,38,.82)); color: #fff; }
+.mgo-intro figcaption b { font: 500 clamp(22px, 2.7vw, 38px)/1.4 var(--f-display); letter-spacing: .12em; }
+.mgo-intro figcaption b span { display: inline-block; }
+.mgo-intro figcaption span span, .mgo-intro figcaption > span { font-size: 12.5px; letter-spacing: .12em; color: #e6ebf4; white-space: nowrap; }
+.mgo-in.is-wide { grid-template-columns: 1fr; gap: clamp(22px, 3vw, 40px); }
+.mgo-in.is-wide .mgo-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(24px, 4vw, 60px); border-top: 0; }
+.mgo-in.is-wide .mgo-list li:nth-child(-n+2) { border-top: 1px solid var(--navy); }
+/* 行程特色：大圖橫跨整頁，下面左文右圖（照行程書的跨頁） */
+.mgf.is-top .mgf-in, .mgf.is-top.is-flip .mgf-in { grid-template-columns: 1fr; gap: clamp(22px, 3vw, 42px); }
+.mgf.is-top .mgf-main { aspect-ratio: 21 / 9; order: 0; }
+.mgf-cols { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: start; gap: clamp(28px, 4.6vw, 72px); }
+.mgf.is-flip .mgf-cols { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+.mgf.is-flip .mgf-cols .mgf-copy { order: 2; }
+.mgf-side .mgf-more { margin-top: 0; }
+.mgf-side h4 { margin-top: 22px; }
+.mgf-side .mgf-brands { margin-top: 20px; font-size: clamp(18px, 1.7vw, 22px); }
+.mgf-list { margin: 18px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.mgf-list li { display: grid; gap: 3px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.mgf-list i { font-style: normal; font-size: 13px; letter-spacing: .12em; color: var(--gold-deep); }
+.mgf-list b { font: 500 clamp(17px, 1.6vw, 20px)/1.5 var(--f-en); letter-spacing: .03em; color: var(--navy); }
+.mgf-list span { font-size: 15px; line-height: 1.85; color: var(--ink); }
+.mgf.is-dark .mgf-list, .mgf.is-dark .mgf-list li { border-color: rgba(255,255,255,.2); }
+.mgf.is-dark .mgf-list i { color: #f0d79a; } .mgf.is-dark .mgf-list b { color: #fff; } .mgf.is-dark .mgf-list span { color: #e6ebf4; }
+/* 每日行程：橫長條大圖不裁兩側 */
+.mg-wide .mgd-hero { flex: none; min-height: 0; aspect-ratio: 2 / 1; }
+@media (max-width: 1100px) {
+  .mega-lines.has-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .mgc-stats.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
+  .mgc-stats.n4 li:nth-child(3) { padding-left: 0; border-left: 0; }
+  .mgo-intro { aspect-ratio: 2 / 1; border-radius: var(--leaf-m) 0; }
+  .mgo-intro figcaption > span { display: none; }
+  .mgo-in.is-wide .mgo-list { grid-template-columns: 1fr; }
+  .mgo-in.is-wide .mgo-mapbox { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .mgo-in.is-wide .mgo-mapbox img { width: 780px; max-width: none; }
+  .mgo-swipe { display: inline; }
+  .mgo-in.is-wide .mgo-list li:nth-child(2) { border-top: 0; }
+  .mgf.is-top .mgf-main { aspect-ratio: 2 / 1; }
+  .mgf-cols, .mgf.is-flip .mgf-cols { grid-template-columns: 1fr; gap: 22px; }
+  .mgf.is-flip .mgf-cols .mgf-copy { order: 0; }
+  .mg-wide .mgd-hero { aspect-ratio: 16 / 9; }
+  .lchip-sep { display: none; }
+}
+
+/* ==== 早鳥優惠 ==== */
+.early { margin: 22px 0 6px; padding: clamp(18px, 2.2vw, 26px); background: #fbf3df var(--tx-grain); border-left: 3px solid var(--gold); border-radius: 0 var(--leaf-s) 0 0; }
+.early-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0 0 14px; max-width: none; }
+.early-h b { font: 500 clamp(20px, 2vw, 25px)/1.3 var(--f-display); letter-spacing: .14em; color: var(--navy); }
+.early-h span { font-size: 15.5px; letter-spacing: .06em; color: var(--red); }
+.early-h i { margin-left: auto; font-style: normal; font-size: 13px; letter-spacing: .06em; color: var(--muted); }
+.early-t { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.early-t li { display: grid; gap: 4px; padding: 12px 14px; background: rgba(255,255,255,.72); border: 1px solid rgba(179,145,90,.45); }
+.early-t i { font-style: normal; font-size: 13px; letter-spacing: .08em; color: var(--muted); }
+.early-t b { font-size: clamp(19px, 1.9vw, 24px); font-weight: 600; color: var(--navy); }
+.early-t span { font-size: 13px; color: var(--gold-deep); }
+.early-t .is-on { background: var(--navy); border-color: var(--navy); }
+.early-t .is-on i { color: #c3cbdb; } .early-t .is-on b { color: #f0d79a; } .early-t .is-on span { color: #fff; }
+.early-t .is-past { opacity: .5; } .early-t .is-past b { text-decoration: line-through; }
+.early-now, .early-off { margin: 14px 0 0; font-size: 15.5px; color: var(--navy); max-width: none; }
+.early-now b { font-size: 19px; color: var(--red); }
+.early-fine { margin: 10px 0 0; font-size: 13px; line-height: 1.8; color: var(--muted); max-width: none; }
+.bb-early { display: block; width: 100%; margin: 10px 0 2px; padding: 10px 12px; background: #fbf3df; border: 1px dashed var(--gold); font: inherit; font-size: 13.5px; line-height: 1.6; color: var(--navy); text-align: left; cursor: pointer; }
+.bb-early b { display: block; font-size: 12.5px; letter-spacing: .16em; color: var(--red); }
+.bb-early:hover { background: #f6e9c8; }
+.sum-early dd { color: var(--red); } .sum-early small { display: block; font-size: 12px; color: var(--muted); }
+@media (max-width: 640px) { .early-t { grid-template-columns: 1fr 1fr; } .early-h i { margin-left: 0; width: 100%; } }
