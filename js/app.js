@@ -330,13 +330,13 @@
   function lineEn(t) { var l = lineOf(t.line); return esc(l.line.en || l.region.en); }
   function card(t) {
     var nd = deps(t).filter(canBook)[0];
-    return '<article class="card"><a class="card-img" href="#tour-' + t.id + '" tabindex="-1" aria-hidden="true">' + frame(t.card, t.title, '1200×1500 直式') + '<span class="card-days">' + daysText(t) + '</span>' + saleTag(t) + '</a>' + favBtn(t) +
+    return '<article class="card"><a class="card-img" href="#tour-' + t.id + '" tabindex="-1" aria-hidden="true">' + frame(t.card, t.title, '1200×1500 直式') + '<span class="card-days">' + daysText(t) + '</span>' + saleTag(t) + earlyRibbon(t) + '</a>' + favBtn(t) +
       '<div class="card-body"><p class="card-meta"><span>' + lineEn(t) + '</span>' + badges(t) + '</p><h3 class="card-title"><a href="#tour-' + t.id + '">' + esc(t.title) + '</a></h3>' +
       '<p class="card-lead">' + esc(t.points.slice(0, 2).join('・')) + '</p>' +
       '<p class="card-foot">' + priceHtml(t, true) + '<span class="card-next">' + (nd ? md(nd.date) + '（' + parts(nd.date).w + '）出發' : '歡迎洽詢') + '</span></p></div></article>';
   }
   function row(t) {
-    return '<article class="ed"><a class="ed-img" href="#tour-' + t.id + '" tabindex="-1" aria-hidden="true">' + frame(t.img || t.card, t.title, '1600×1100 橫式') + '<span class="card-days">' + daysText(t) + '</span></a>' +
+    return '<article class="ed"><a class="ed-img" href="#tour-' + t.id + '" tabindex="-1" aria-hidden="true">' + frame(t.img || t.card, t.title, '1600×1100 橫式') + '<span class="card-days">' + daysText(t) + '</span>' + earlyRibbon(t) + '</a>' +
       '<div class="ed-body"><p class="ed-kick"><span>' + lineEn(t) + '</span><i class="num">' + code(t) + '</i>' + favBtn(t, 'on-light') + '</p>' +
       '<h3><a href="#tour-' + t.id + '">' + esc(t.title) + '</a></h3><p class="ed-lead">' + esc(t.lead) + '</p>' +
       '<ul class="ed-pts">' + t.points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' +
@@ -402,23 +402,42 @@
   function earlyOff(ea, pax) { var n = Math.floor(pax / 2), a; if (!ea) return 0; if (!ea.first) return n * ea.off; a = Math.min(n, ea.first.pairs); return a * ea.first.off + (n - a) * ea.tier; }
   function earlyLine() { return GZ.early.tiers.map(function (x) { return '出發前 ' + x[0] + ' 天 ' + money(x[1]); }).join('／'); }
   var EARLY_RULES = '以訂金入帳日計算；每兩位同行旅客減一次（第 2、4、6 位），一人報名不適用；特價團不適用；可以和安可幣一起用';
+  function commas(n) { return Number(n).toLocaleString('en-US'); }
+  function earlyBest(t) { var best = null; if (!earlyTour(t)) return null; deps(t).forEach(function (d) { var e = earlyFor(t, d); if (e && (!best || e.off > best.off)) { best = e; best.d = d; } }); return best; }
+  function earlyRibbon(t) { var e = earlyBest(t); return e ? '<span class="eb-rib"><em>' + (e.first ? esc(e.first.name) : '早鳥優惠') + '</em>第二人最高省 <b class="num">' + money(e.off) + '</b></span>' : ''; }
   function earlyHtml(t, d) {
     if (!earlyTour(t)) return '';
-    var n = GZ.early.tiers.length, head = '<b>早鳥優惠</b><span>歐洲系列全線統一，兩人同行第二人現折</span>';
-    if (!d) return '<div class="early"><p class="early-h">' + head + '</p><ol class="early-t" style="--n:' + n + '">' + GZ.early.tiers.map(function (x) {
-      return '<li><i>出發前 ' + x[0] + ' 天</i><b class="num">' + money(x[1]) + '</b><span>以前付訂</span></li>';
-    }).join('') + '</ol><p class="early-off">團期公布後，從各團出發日往前推算</p><p class="early-fine">' + EARLY_RULES + '</p></div>';
+    var T = GZ.early.tiers, n = T.length;
+    var kick = '<p class="eh-k"><b>早鳥優惠</b><span>歐洲系列全線統一</span>' + (d ? '<i>' + md(d.date) + '（' + parts(d.date).w + '）出發這一團</i>' : '') + '</p>';
+    var fine = '<p class="early-fine">' + EARLY_RULES + '</p>';
+    var steps = function (now, left, date) {
+      return '<ol class="early-t" style="--n:' + n + '">' + T.map(function (x, i) {
+        var cls = now && now.days === x[0] ? (now.first ? 'is-next' : 'is-on') : date && left < x[0] ? 'is-past' : '';
+        return '<li class="' + cls + '" style="--k:' + (n - i) + '"><i>出發前 ' + x[0] + ' 天</i><b class="num">' + money(x[1]) + '</b><span>' + (!date ? '以前付訂' : left < x[0] ? '已截止' : md(addDays(date, -x[0])) + ' 前付訂') + '</span></li>';
+      }).join('') + '</ol>';
+    };
+    var big = function (off, pre) { return '<p class="eh-big"><span>兩人同行</span>第二人現省</p><p class="eh-num"><small>' + pre + 'NT$</small><b class="num" data-count="' + off + '">' + commas(off) + '</b></p>'; };
+    if (!d) return '<div class="early">' + kick + '<div class="eh-top">' + big(T[0][1], '最高 ') + '</div>' + steps(null, 0, '') + '<p class="eh-note">團期公布後，從各團出發日往前推算</p>' + fine + '</div>';
+    if (d.was) return '<div class="early is-off">' + kick + '<p class="early-off">這一團是特價團，不適用早鳥優惠</p>' + fine + '</div>';
     var now = earlyFor(t, d), left = daysTo(d.date), fi = now && now.first;
-    return '<div class="early"><p class="early-h">' + head + '<i>' + md(d.date) + '（' + parts(d.date).w + '）出發這一團</i></p>' +
-      (d.was ? '<p class="early-off">這一團是特價團，不適用早鳥優惠</p>' :
-        (fi ? '<p class="early-first"><em>' + esc(fi.name) + '</em><span>' + md(d.date) + ' 首發團，前 ' + fi.pairs + ' 對同行旅客，第二人減 <b class="num">' + money(fi.off) + '</b></span><small>名額以訂金入帳順序為準，額滿後改用下面的早鳥級距；兩種優惠擇一</small></p>' : '') +
-        '<ol class="early-t" style="--n:' + n + '">' + GZ.early.tiers.map(function (x) {
-          var cls = now && now.days === x[0] ? ' class="is-on"' : left < x[0] ? ' class="is-past"' : '';
-          return '<li' + cls + '><i>出發前 ' + x[0] + ' 天</i><b class="num">' + money(x[1]) + '</b><span>' + (left < x[0] ? '已截止' : md(addDays(d.date, -x[0])) + ' 前付訂') + '</span></li>';
-        }).join('') + '</ol>' +
-        (fi ? '<p class="early-now">今天報名並付訂，前 ' + fi.pairs + ' 對第二人減 <b class="num">' + money(fi.off) + '</b>' + (now.tier ? '，第 ' + (fi.pairs + 1) + ' 對起減 ' + money(now.tier) : '') + '</p>' :
-          now ? '<p class="early-now">今天報名並付訂，第二人減 <b class="num">' + money(now.off) + '</b></p>' : '<p class="early-off">這一團離出發不到 ' + GZ.early.tiers[n - 1][0] + ' 天，早鳥優惠已截止</p>')) +
-      '<p class="early-fine">' + EARLY_RULES + '</p></div>';
+    if (!now) return '<div class="early is-off">' + kick + steps(null, left, d.date) + '<p class="early-off">這一團離出發不到 ' + T[n - 1][0] + ' 天，早鳥優惠已截止</p>' + fine + '</div>';
+    var stub = fi ? '<p class="eh-stub"><em>' + esc(fi.name) + '</em><b>前 ' + fi.pairs + ' 對</b><span>' + md(d.date) + ' 首發團</span></p>' :
+      '<p class="eh-stub"><em>這一級倒數</em><b><i class="num">' + daysTo(now.until) + '</i> 天</b><span>' + md(now.until) + ' 前付訂</span></p>';
+    return '<div class="early">' + kick + '<div class="eh-top">' + big(now.off, '') + stub + '</div>' +
+      '<p class="eh-price"><span>這一團第二人</span><s class="num">' + money(d.price) + '</s><b class="num">' + money(d.price - now.off) + '</b></p>' +
+      (fi ? '<p class="eh-note">名額以訂金入帳順序為準，額滿後改用下面的早鳥級距；兩種優惠擇一' + (now.tier ? '。第 ' + (fi.pairs + 1) + ' 對起，今天付訂第二人減 ' + money(now.tier) : '') + '</p>' : '') +
+      steps(now, left, d.date) + fine + '</div>';
+  }
+  function countUp(root) {
+    if (!root || !window.IntersectionObserver || !window.requestAnimationFrame || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    [].forEach.call(root.querySelectorAll('[data-count]'), function (el) {
+      var to = Number(el.getAttribute('data-count')), io = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) return; io.disconnect();
+        var t0 = performance.now(); el.parentNode.classList.add('is-in');
+        (function tick(tn) { var k = Math.min(1, (tn - t0) / 900), e = 1 - Math.pow(1 - k, 3); el.textContent = commas(Math.round(to * e)); if (k < 1) requestAnimationFrame(tick); })(t0);
+      }, { threshold: .6 });
+      io.observe(el);
+    });
   }
   function renderBuybox(t) {
     var box = $('#buybox'), bar = $('#buybar'); if (!box) return;
@@ -427,19 +446,19 @@
       box.innerHTML = '<p class="bb-label">出發團期與費用</p><p class="bb-price ask">' + bp + '</p><p class="bb-sub">' + (bm && (bm.plan || bm.priceText) ? esc(bm.plan ? bm.plan.note : bm.season + '，' + bm.limit) : '按出發日期、人數與方案確認報價。') + '</p>' +
         '<a class="btn btn-primary btn-block" href="#contact" data-trip="' + esc(t.title) + '">詢問這個行程</a><a class="btn btn-line btn-block" href="' + esc(GZ.links.line) + '" target="_blank" rel="noopener">LINE 諮詢</a>';
       if (bar) bar.innerHTML = '<span class="bar-info"><small>出發團期與費用</small><b>' + bp + '</b></span><a class="btn btn-red" href="#contact" data-trip="' + esc(t.title) + '">詢問這個行程</a>';
-      var eb0 = $('#early-box'); if (eb0) eb0.innerHTML = earlyHtml(t, null);
+      var eb0 = $('#early-box'); if (eb0) { eb0.innerHTML = earlyHtml(t, null); countUp(eb0); }
       return;
     }
-    var d = depOf(t, selected(t)), st = STATUS[d.status];
+    var d = depOf(t, selected(t)), st = STATUS[d.status], ea = earlyFor(t, d);
     box.innerHTML = '<p class="bb-label">已選團期<span class="num">' + groupNo(t, d) + '</span></p><p class="bb-date">' + slash(d.date) + '<small>（' + parts(d.date).w + '）出發</small></p>' +
       '<p class="bb-sub">' + slash(addDays(d.date, t.days - 1)) + ' 回到台灣 · <span class="pill ' + st[1] + '">' + st[0] + '</span></p>' +
       '<p class="bb-price">' + (d.was ? '<s class="was">原價 ' + money(d.was) + '</s>' : '') + money(d.price) + '<small> ／人</small></p><p class="bb-sub">訂金 ' + money(t.deposit) + '／人 · 可售 ' + d.avail + ' 席</p>' +
-      (earlyFor(t, d) ? '<button type="button" class="bb-early" data-scroll="early-box">' + (earlyFor(t, d).first ? '<b>' + esc(earlyFor(t, d).first.name) + '</b>前 ' + earlyFor(t, d).first.pairs + ' 對，第二人減 ' + money(earlyFor(t, d).off) : '<b>早鳥優惠</b>' + md(earlyFor(t, d).until) + ' 前付訂，第二人減 ' + money(earlyFor(t, d).off)) + '</button>' : '') +
+      (ea ? '<button type="button" class="bb-second" data-scroll="early-box"><em>' + (ea.first ? esc(ea.first.name) + '・前 ' + ea.first.pairs + ' 對' : '早鳥優惠・' + md(ea.until) + ' 前付訂') + '</em><span class="bb2-row"><i>第二人</i><b class="num">' + money(d.price - ea.off) + '</b></span><span class="bb2-save">原價 <s class="num">' + money(d.price) + '</s><strong>現省 ' + money(ea.off) + '</strong></span></button>' : '') +
       '<a class="btn btn-red btn-block" href="#booking" data-book="' + t.id + '">' + (d.status === 'wait' ? '登記候補' : d.status === 'plan' ? '預約登記' : '立即報名') + '</a>' +
       '<a class="btn btn-line btn-block" href="' + esc(GZ.links.line) + '" target="_blank" rel="noopener">LINE 諮詢</a><a class="bb-enc" href="#encore"><b>安可幣</b>老朋友介紹，新朋友現省 NT$3,000；介紹人賺 3,000 安可幣</a><ul class="paylogos sm" data-paylogos></ul>';
     renderPay();
-    var eb = $('#early-box'); if (eb) eb.innerHTML = earlyHtml(t, d);
-    if (bar) bar.innerHTML = '<span class="bar-info"><small>' + md(d.date) + '（' + parts(d.date).w + '）出發・' + st[0] + '</small><b class="num">' + money(d.price) + '<i>／人</i></b></span><button type="button" class="btn btn-outline" data-scroll="t-dates">改日期</button><a class="btn btn-red" href="#booking" data-book="' + t.id + '">' + (d.status === 'wait' ? '登記候補' : d.status === 'plan' ? '預約登記' : '立即報名') + '</a>';
+    var eb = $('#early-box'); if (eb) { eb.innerHTML = earlyHtml(t, d); countUp(eb); }
+    if (bar) bar.innerHTML = '<span class="bar-info"><small>' + md(d.date) + '（' + parts(d.date).w + '）出發・' + (ea ? '<em class="bar-eb">第二人省 ' + money(ea.off) + '</em>' : st[0]) + '</small><b class="num">' + money(d.price) + '<i>／人</i></b></span><button type="button" class="btn btn-outline" data-scroll="t-dates">改日期</button><a class="btn btn-red" href="#booking" data-book="' + t.id + '">' + (d.status === 'wait' ? '登記候補' : d.status === 'plan' ? '預約登記' : '立即報名') + '</a>';
   }
   var FAQ = [
     ['售價包含哪些項目？', '各路線安排不同。機票、稅金、餐食、門票、小費及自費項目，請依最新報價與旅遊契約確認。'],
@@ -464,14 +483,16 @@
   function mgH(x) { return esc(x).split('，').map(function (w, i, arr) { return '<span>' + w + (i < arr.length - 1 ? '，' : '') + '</span>'; }).join(''); }
   function mgFig(cls, img, cap, eager) { return '<figure class="' + cls + '">' + frame(img, cap, '', cap || '', eager) + (cap ? '<figcaption>' + esc(cap) + '</figcaption>' : '') + '</figure>'; }
   function mgCover(t, m, l, nd, p, has) {
+    var eb = earlyBest(t);
     return '<header class="mgc"><div class="mgc-bg" aria-hidden="true" style="background-image:url(' + imgSrc(m.cover) + ')"></div>' +
-      '<div class="wrap mgc-in"><figure class="mgc-photo' + (m.wide ? ' is-bare' : '') + '">' + frame(m.cover, t.title, '', t.title + '封面照片', true) + '<figcaption><span>格緻旅行社</span><span>' + esc(m.kicker) + '</span></figcaption></figure>' +
+      '<div class="wrap mgc-in"><figure class="mgc-photo' + (m.wide ? ' is-bare' : '') + '">' + frame(m.cover, t.title, '', t.title + '封面照片', true) + '<figcaption><span>格緻旅行社</span><span>' + esc(m.kicker) + '</span></figcaption>' + (eb ? '<button type="button" class="eb-seal" data-scroll="early-box" aria-label="' + (eb.first ? esc(eb.first.name) : '早鳥優惠') + '，第二人現省 ' + money(eb.off) + '"><small>' + (eb.first ? esc(eb.first.name) : '早鳥優惠') + '</small><i>第二人現省</i><b class="num">' + commas(eb.off) + '</b><span>' + (eb.first ? '前 ' + eb.first.pairs + ' 對' : md(eb.until) + ' 前付訂') + '</span></button>' : '') + '</figure>' +
       '<div class="mgc-copy"><p class="crumb on-dark">' + crumbTo(l) + '<a href="#l-' + l.line.key + '">' + esc(l.line.name) + '</a></p>' +
       '<p class="mgc-word" aria-hidden="true">' + esc(m.word) + '</p>' +
       '<h1><small>' + esc(m.sub) + '</small>' + esc(m.name) + '</h1><p class="mgc-lead">' + esc(m.lead) + '</p>' +
       '<ul class="mgc-stats n' + m.stats.length + '">' + m.stats.map(function (s) { return '<li><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span><i>' + esc(s[2]) + '</i></li>'; }).join('') + '</ul>' +
       '<dl class="mgc-facts">' + m.facts.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') +
       '<div><dt>代碼</dt><dd><span class="num">' + code(t) + '</span>　' + daysText(t) + (nd ? '　最近出發 ' + slash(nd.date) + '（' + parts(nd.date).w + '）' : '') + '</dd></div></dl>' +
+      (eb ? '<button type="button" class="mgc-second" data-scroll="early-box"><em>' + (eb.first ? esc(eb.first.name) + '・前 ' + eb.first.pairs + ' 對' : '早鳥優惠') + '</em><span>第二人</span><s class="num">' + money(eb.d.price) + '</s><b class="num">' + money(eb.d.price - eb.off) + '</b><i>現省 ' + money(eb.off) + '</i></button>' : '') +
       '<div class="mgc-buy"><p class="mgc-price">' + (p === null ? (m.plan ? '<small>' + esc(m.plan.label) + ' NT$</small><b class="num">' + Number(m.plan.n).toLocaleString('en-US') + '</b><span>起／每人</span>' : '<b class="is-text">' + esc(m.priceText || '洽詢專員') + '</b>') : '<small>NT$</small><b class="num">' + Number(p).toLocaleString('en-US') + '</b><span>起／每人</span>') + '</p>' +
       '<p class="mgc-limit"><b>' + esc(m.limit) + '</b><span>' + esc(m.season) + '</span></p>' +
       (has ? '<button type="button" class="btn btn-red" data-scroll="t-dates">選擇出發日</button>' : '<a class="btn btn-red" href="#contact" data-trip="' + esc(t.title) + '">詢問這個行程</a>') + '</div></div></div></header>';
@@ -693,7 +714,7 @@
       (reg.areas.length ? areaGroups(reg).filter(function (g) { return g.area; }).map(function (g) { var ks = g.lines.map(function (l) { return l.key; }), n = cnt(function (t) { return ks.indexOf(t.line) > -1; }); return '<a class="lchip is-area' + (curArea === g.area.key ? ' is-on' : '') + (n ? '' : ' is-empty') + '" href="#a-' + g.area.key + '">' + esc(g.area.name) + '<small>' + (n || '規劃中') + '</small></a>'; }).join('') + '<span class="lchip-sep" aria-hidden="true"></span>' : '') +
       reg.lines.filter(function (l) { return !curArea || l.area === curArea; }).map(function (l) { var n = cnt(function (t) { return t.line === l.key; }); return '<a class="lchip' + (f.line === l.key ? ' is-on' : '') + (n ? '' : ' is-empty') + '" href="#l-' + l.key + '">' + esc(l.name) + '<small>' + (n || '規劃中') + '</small></a>'; }).join('') :
       GZ.regions.map(function (r) { return '<a class="lchip" href="#r-' + r.key + '">' + esc(r.name) + '<small>' + cnt(function (t) { return t.region === r.key; }) + '</small></a>'; }).join('');
-    $('#list-early').innerHTML = reg && GZ.early && GZ.early.regions.indexOf(reg.key) > -1 ? '<p class="early-strip"><b>早鳥優惠</b><span>' + esc(reg.name) + '系列全線統一，兩人同行第二人現折</span><i class="num">' + earlyLine() + '</i></p>' : '';
+    $('#list-early').innerHTML = reg && GZ.early && GZ.early.regions.indexOf(reg.key) > -1 ? '<p class="early-strip"><b>早鳥優惠</b><span>' + esc(reg.name) + '系列全線統一<br>兩人同行，第二人現省</span>' + GZ.early.tiers.map(function (x) { return '<i>出發前 ' + x[0] + ' 天<strong class="num">' + money(x[1]) + '</strong></i>'; }).join('') + '</p>' : '';
     var list = GZ.tours.filter(matchTour), big = 1e12;
     list.sort(function (a, b) {
       if (f.sort === 'price') return (minPrice(a) === null ? big : minPrice(a)) - (minPrice(b) === null ? big : minPrice(b));
