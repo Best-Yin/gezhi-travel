@@ -403,6 +403,98 @@
     it.forEach(function (d, i) { var h = d.hotel || '—', last = out[out.length - 1]; if (last && last.h === h) last.b = i + 1; else out.push({ a: i + 1, b: i + 1, h: h }); });
     return out.filter(function (r) { return r.h !== '—' && r.h !== '機上'; });
   }
+  /* ---------- 雜誌版行程頁：GZ.mag[行程代碼] 有資料時，行程頁照行程書的版面排 ----------
+     封面（直式封面照＋大字）→ 路線圖與八天行程 → 行程特色跨頁 → 每日行程（點日期換頁）→ 餐食住宿 → 影像出處 */
+  var MG_DC = ['#b3915a', '#0b8a4d', '#7a3fc0', '#0f6cc0', '#c7600c', '#cf1f6b', '#b3915a', '#b3915a'];
+  var magOf = function (t) { return t && GZ.mag && GZ.mag[t.id] || null; };
+  function mgH(x) { return esc(x).split('，').map(function (w, i, arr) { return '<span>' + w + (i < arr.length - 1 ? '，' : '') + '</span>'; }).join(''); }
+  function mgFig(cls, img, cap, eager) { return '<figure class="' + cls + '">' + frame(img, cap, '', cap || '', eager) + (cap ? '<figcaption>' + esc(cap) + '</figcaption>' : '') + '</figure>'; }
+  function mgCover(t, m, l, nd, p, has) {
+    return '<header class="mgc"><div class="mgc-bg" aria-hidden="true" style="background-image:url(' + imgSrc(m.cover) + ')"></div>' +
+      '<div class="wrap mgc-in"><figure class="mgc-photo">' + frame(m.cover, t.title, '', t.title + '封面照片', true) + '<figcaption><span>格緻旅行社</span><span>' + esc(m.kicker) + '</span></figcaption></figure>' +
+      '<div class="mgc-copy"><p class="crumb on-dark"><a href="#home">首頁</a> › <a href="#r-' + l.region.key + '">' + esc(l.region.name) + '</a> › <a href="#l-' + l.line.key + '">' + esc(l.line.name) + '</a></p>' +
+      '<p class="mgc-word" aria-hidden="true">' + esc(m.word) + '</p>' +
+      '<h1><small>' + esc(m.sub) + '</small>' + esc(m.name) + '</h1><p class="mgc-lead">' + esc(m.lead) + '</p>' +
+      '<ul class="mgc-stats">' + m.stats.map(function (s) { return '<li><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span><i>' + esc(s[2]) + '</i></li>'; }).join('') + '</ul>' +
+      '<dl class="mgc-facts">' + m.facts.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') +
+      '<div><dt>代碼</dt><dd><span class="num">' + code(t) + '</span>　' + daysText(t) + (nd ? '　最近出發 ' + slash(nd.date) + '（' + parts(nd.date).w + '）' : '') + '</dd></div></dl>' +
+      '<div class="mgc-buy"><p class="mgc-price">' + (p === null ? '<b>洽詢專員</b>' : '<small>NT$</small><b class="num">' + Number(p).toLocaleString('en-US') + '</b><span>起／每人</span>') + '</p>' +
+      '<p class="mgc-limit"><b>' + esc(m.limit) + '</b><span>' + esc(m.season) + '</span></p>' +
+      (has ? '<button type="button" class="btn btn-red" data-scroll="t-dates">選擇出發日</button>' : '<a class="btn btn-red" href="#contact" data-trip="' + esc(t.title) + '">詢問這個行程</a>') + '</div></div></div></header>';
+  }
+  function mgOverview(t, m) {
+    return '<section class="mgo" id="t-hl"><div class="wrap"><header class="sh"><p class="sh-en">The Route</p><h2>八天行程</h2><p class="sh-side">點選日期看那一天的詳細行程</p></header>' +
+      '<div class="mgo-in"><figure class="mgo-map"><div class="mgo-mapbox"><img src="' + imgSrc(m.map) + '" alt="' + esc(t.title) + '路線圖" loading="lazy">' +
+      '<div class="mgo-band">' + m.band.map(function (d) { return '<button type="button" data-mgday="' + d + '" aria-label="看第 ' + d + ' 天行程"></button>'; }).join('') + '</div></div>' +
+      '<figcaption>' + esc(m.mapNote) + '。點地圖下方色帶看每日行程</figcaption></figure>' +
+      '<div class="mgo-side"><p class="mgo-lead">' + esc(t.lead) + '</p><ol class="mgo-list">' + m.days.map(function (d, i) {
+        return '<li><button type="button" data-mgday="' + (i + 1) + '" style="--dc:' + MG_DC[i] + '"><b class="num">D' + (i + 1) + '</b><i>' + esc(d.wk) + '</i><span>' + esc(d.short) + '</span><em>' + esc(d.hotel === '—' ? '返台' : d.stay) + '</em></button></li>';
+      }).join('') + '</ol>' + (t.note ? '<p class="mgo-note">' + esc(t.note) + '</p>' : '') + '</div></div></div></section>';
+  }
+  function mgFeat(f, i) {
+    var more = f.more || [];
+    return '<article class="mgf' + (i % 2 ? ' is-dark is-flip' : '') + '"><div class="wrap mgf-in">' + mgFig('mgf-main', f.img, f.cap || '') +
+      '<div class="mgf-copy"><p class="mgf-no">' + (f.no ? '<b>' + esc(f.no) + '</b><i>/</i>' : '') + '<span>' + esc(f.en) + '</span></p>' +
+      '<p class="mgf-tag">' + (f.tag ? '<span>' + esc(f.tag) + '</span>' : '') + '<button type="button" data-mgday="' + f.day + '">DAY ' + pad(f.day) + ' 行程 ↗</button></p>' +
+      '<h3>' + mgH(f.h) + '</h3>' + (f.sub ? '<p class="mgf-sub">' + esc(f.sub) + '</p>' : '') + '<p class="mgf-p">' + esc(f.p) + '</p>' +
+      (more.length ? '<div class="mgf-more n' + more.length + '">' + more.map(function (x) { return mgFig('mgf-pic', x[0], x[1]); }).join('') + '</div>' : '') +
+      (f.brands ? '<p class="mgf-brands">' + f.brands.map(function (b) { return '<span>' + esc(b) + '</span>'; }).join('') + '</p>' : '') +
+      (f.h2 ? '<h4>' + mgH(f.h2) + (f.en2 ? '<i>' + esc(f.en2) + '</i>' : '') + '</h4>' : '') + (f.p2 ? '<p class="mgf-p">' + esc(f.p2) + '</p>' : '') +
+      (f.fine ? '<p class="mgf-fine">' + esc(f.fine) + '</p>' : '') + '</div></div></article>';
+  }
+  function mgFeats(m) {
+    return '<section class="mgfs" id="t-feat"><div class="wrap"><header class="sh"><p class="sh-en">Features</p><h2>行程特色</h2><p class="sh-side">照行程走的順序，一站一個跨頁</p></header></div>' + m.feats.map(mgFeat).join('') + '</section>';
+  }
+  function mgDaysSec(m) {
+    return '<section class="mgd" id="t-days"><div class="wrap"><header class="sh on-dark"><p class="sh-en">Day by Day</p><h2>每日行程</h2><p class="sh-side">點選日期，翻到那一天的路線、餐食與住宿</p></header>' +
+      '<div class="mgd-strip" id="mgd-strip" role="tablist" aria-label="選擇第幾天">' + m.days.map(function (d, i) {
+        return '<button type="button" role="tab" data-mgday="' + (i + 1) + '" data-noscroll style="--dc:' + MG_DC[i] + '"><span class="mgd-th">' + frame(d.hero, '', '', '') + '</span><b class="num">DAY ' + pad(i + 1) + '</b><i>' + esc(d.wk) + '</i><span>' + esc(d.short) + '</span></button>';
+      }).join('') + '</div><div class="mgd-stage" id="mgd-stage" aria-live="polite"></div></div></section>';
+  }
+  function mgFlights(f) {
+    return '<div class="mgd-fl"><h4>' + esc(f.title) + '</h4><div class="table-wrap"><table><thead><tr><th>行程</th><th>航班</th><th>起飛</th><th>抵達</th><th>飛行時間</th></tr></thead><tbody>' +
+      f.rows.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td><b class="num">' + esc(r[1]) + '</b><small>' + esc(r[2]) + '</small></td><td>' + esc(r[3]) + '<b class="num">' + esc(r[4]) + '</b></td><td>' + esc(r[5]) + '<b class="num">' + esc(r[6]) + '</b></td><td>' + esc(r[7]) + '</td></tr>'; }).join('') +
+      '</tbody></table></div><p class="mgd-fine">' + esc(f.note) + '</p></div>';
+  }
+  function mgDates(t) {
+    var ds = deps(t); if (!ds.length) return '';
+    var md = function (d) { return pad(d.getMonth() + 1) + '.' + pad(d.getDate()); };
+    return '<div class="mgd-dates"><h4>' + parts(ds[0].date).y + ' 團期<span>' + t.days + ' 天，' + parts(ds[0].date).w.replace(/^(.)$/, '週$1') + '出發</span></h4><ul>' + ds.map(function (x) {
+      var p = parts(x.date), a = new Date(p.y, p.m - 1, p.d), b = new Date(p.y, p.m - 1, p.d + t.days - 1);
+      return '<li class="num">' + md(a) + ' – ' + md(b) + '</li>';
+    }).join('') + '</ul></div>';
+  }
+  function mgDay(t, m, n) {
+    var d = m.days[n - 1], g = d.grid || [], last = m.days.length, fl = (d.flights ? mgFlights(d.flights) : '') + (d.dates ? mgDates(t) : '');
+    return '<div class="mgd-left"><figure class="mgd-hero">' + frame(d.hero, d.title, '', d.title, true) + '<figcaption><p class="mgd-day" style="--dc:' + MG_DC[n - 1] + '">Day ' + pad(n) + '</p><p class="mgd-places">' + esc(d.wk) + '　/　' + esc(d.places) + '</p><h3>' + mgH(d.title) + '</h3></figcaption></figure>' +
+      (g.length ? '<div class="mgd-grid n' + g.length + '">' + g.map(function (x) { return mgFig('mgd-pic', x[0], x[1]); }).join('') + '</div>' : '') + (fl ? '<div class="mgd-under">' + fl + '</div>' : '') + '</div>' +
+      '<div class="mgd-right">' + (d.route ? '<p class="mgd-route">' + d.route.map(esc).join('<i>→</i>') + '</p><p class="mgd-dist">' + esc(d.dist) + '</p>' : '') +
+      d.blocks.map(function (b) { return '<div class="mgd-b"><h4><b>' + esc(b[0]) + '</b>' + (b[1] ? '<span>' + esc(b[1]) + '</span>' : '') + '</h4><p>' + esc(b[2]) + '</p></div>'; }).join('') +
+      '<dl class="mgd-meals"><div><dt>早餐</dt><dd>' + esc(d.meals[0]) + '</dd></div><div><dt>午餐</dt><dd>' + esc(d.meals[1]) + '</dd></div><div><dt>晚餐</dt><dd>' + esc(d.meals[2]) + '</dd></div></dl>' +
+      '<p class="mgd-stay"><span>住宿</span><b>' + esc(d.stay) + '</b></p>' + (d.fine ? '<p class="mgd-fine">' + esc(d.fine) + '</p>' : '') +
+      '<p class="mgd-nav">' + (n > 1 ? '<button type="button" data-mgday="' + (n - 1) + '">← Day ' + pad(n - 1) + '</button>' : '<span></span>') + '<span class="num">' + pad(n) + ' / ' + pad(last) + '</span>' +
+      (n < last ? '<button type="button" data-mgday="' + (n + 1) + '">Day ' + pad(n + 1) + ' →</button>' : '<button type="button" data-scroll="t-dates">選擇出發日 →</button>') + '</p></div>';
+  }
+  function mgShow(n, scroll) {
+    var t = CUR_TOUR, m = magOf(t), st = $('#mgd-stage'); if (!m || !st) return;
+    n = Math.max(1, Math.min(m.days.length, Number(n) || 1)); S.mgDay = n;
+    st.innerHTML = mgDay(t, m, n); st.classList.remove('is-in'); void st.offsetWidth; st.classList.add('is-in');
+    $$('#mgd-strip button').forEach(function (b) { var on = Number(b.getAttribute('data-mgday')) === n; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); if (on && b.scrollIntoView && b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollTo({ left: b.offsetLeft - 16, behavior: 'smooth' }); });
+    fitAll();
+    if (scroll) { var top = $('#mgd-strip'); if (top) window.scrollTo({ top: top.getBoundingClientRect().top + window.pageYOffset - 150, behavior: 'smooth' }); }
+  }
+  function mgTable(m) {
+    return '<div class="mgs-two">' + m.stays.map(function (s) { return '<div><p class="mgs-n"><b>' + esc(s[0]) + '</b><i>晚</i><span>' + esc(s[1]) + '</span></p><p class="mgs-tag">' + esc(s[2]) + '</p><p class="mgs-p">' + esc(s[3]) + '</p></div>'; }).join('') + '</div>' +
+      '<h3>特色餐桌</h3><ul class="mgt">' + m.table.items.map(function (x) {
+        return '<li>' + (x[4] ? '<span class="mgt-img">' + frame(x[4], x[1], '', x[1] + '（AI 示意）') + '</span>' : '<span class="mgt-img is-none" aria-hidden="true">' + esc(x[0].split(' ')[0]) + '</span>') +
+          '<div><p class="mgt-tag">' + esc(x[0]) + '</p><p class="mgt-h">' + esc(x[1]) + '<i>' + esc(x[2]) + '</i></p><p class="mgt-p">' + esc(x[3]) + '</p></div></li>';
+      }).join('') + '</ul><p class="mgt-fine">' + esc(m.table.count) + '。' + esc(m.table.fine) + '</p>';
+  }
+  function mgCredits(m) {
+    return '<section class="mgcr"><div class="wrap"><details><summary>影像出處<span>Fotografie</span></summary><p>' + esc(m.creditNote) + '</p><div class="table-wrap"><table><thead><tr><th>畫面</th><th>攝影者或來源</th><th>授權或圖源</th></tr></thead><tbody>' +
+      m.credits.map(function (c) { return '<tr><td>' + esc(c[0]) + '</td><td>' + esc(c[1]) + '</td><td>' + esc(c[2]) + '</td></tr>'; }).join('') + '</tbody></table></div></details></div></section>';
+  }
+
   function renderTour(t) {
     var l = lineOf(t.line), has = deps(t).length > 0, it = t.itinerary || [], nd = deps(t).filter(canBook)[0], p = minPrice(t);
     var ask = '<a class="btn btn-red" href="#contact" data-trip="' + esc(t.title) + '">詢問這個行程</a>';
@@ -413,13 +505,14 @@
     var related = GZ.tours.filter(function (x) { return x.id !== t.id && (x.line === t.line || x.region === t.region); });
     GZ.tours.forEach(function (x) { if (related.length < 4 && x.id !== t.id && related.indexOf(x) < 0) related.push(x); });
 
-    var hero = '<header class="th"><div class="th-img">' + frame(t.img, t.title + '主視覺', '2400×1350 橫式', l.line.name + '旅行情境照片', true) + '</div><div class="th-shade" aria-hidden="true"></div>' +
+    var m = magOf(t);
+    var hero = m ? mgCover(t, m, l, nd, p, has) : '<header class="th"><div class="th-img">' + frame(t.img, t.title + '主視覺', '2400×1350 橫式', l.line.name + '旅行情境照片', true) + '</div><div class="th-shade" aria-hidden="true"></div>' +
       '<div class="wrap th-in"><p class="crumb on-dark"><a href="#home">首頁</a> › <a href="#r-' + l.region.key + '">' + esc(l.region.name) + '</a> › <a href="#l-' + l.line.key + '">' + esc(l.line.name) + '</a></p>' +
       '<p class="th-en">' + esc(l.region.en) + (l.line.en ? '　·　' + esc(l.line.en) : '') + '</p><h1>' + phrases(t.title) + '</h1>' +
       '<dl class="th-facts"><div><dt>行程代碼</dt><dd class="num">' + code(t) + '</dd></div><div><dt>旅遊天數</dt><dd>' + daysText(t) + '</dd></div><div><dt>航空公司</dt><dd>' + esc(t.airline) + '</dd></div>' +
       '<div><dt>最近出發</dt><dd>' + (nd ? slash(nd.date) + '（' + parts(nd.date).w + '）' : '洽詢專員') + '</dd></div><div class="is-price"><dt>每人售價</dt><dd>' + (p === null ? '洽詢專員' : '<span class="num">' + money(p) + '</span> 起') + '</dd></div></dl></div></header>';
 
-    var bar = '<div class="tb" id="tb"><div class="wrap tb-in"><a class="tb-back" href="#l-' + l.line.key + '">← ' + esc(l.line.name) + '</a><div class="tb-tabs" role="group" aria-label="頁內導覽"><button type="button" data-scroll="t-hl">設計理念</button>' +
+    var bar = '<div class="tb" id="tb"><div class="wrap tb-in"><a class="tb-back" href="#l-' + l.line.key + '">← ' + esc(l.line.name) + '</a><div class="tb-tabs" role="group" aria-label="頁內導覽">' + (m ? '<button type="button" data-scroll="t-hl">八天行程</button><button type="button" data-scroll="t-feat">行程特色</button>' : '<button type="button" data-scroll="t-hl">設計理念</button>') +
       (it.length ? '<button type="button" data-scroll="t-days">每日行程</button><button type="button" data-scroll="t-stay">餐食住宿</button>' : '<button type="button" data-scroll="t-days">完整行程</button>') +
       (has ? '<button type="button" data-scroll="t-dates">出發日期</button>' : '') + '<button type="button" data-scroll="t-ext">延回續玩</button><button type="button" data-scroll="t-book">行前須知</button></div>' +
       '<div class="tb-act">' + favBtn(t, 'on-light') + (has ? '<button type="button" class="btn btn-red btn-sm" data-scroll="t-dates">選擇出發日</button>' : '') + '</div></div></div>';
@@ -437,9 +530,10 @@
         '<div><dt>' + IC.bed + '<span>住宿</span></dt><dd>' + esc(d.hotel || '—') + '</dd></div></dl></div></li>';
     }).join('') + '</ol>' : '<div class="empty-box"><h3>逐日行程整理中</h3><p>完整內容請看行程手冊，或向專員索取最新版本。</p></div>';
 
-    var stay = !it.length ? '' : '<section class="stay" id="t-stay"><div class="wrap"><header class="sh on-dark"><p class="sh-en">Dining &amp; Stay</p><h2>餐食與住宿一覽</h2></header><div class="stay-grid">' +
-      '<div><h3>餐食</h3><table class="stay-t"><thead><tr><th>天</th><th>早餐</th><th>午餐</th><th>晚餐</th></tr></thead><tbody>' + it.map(function (d, i) { return '<tr><th scope="row" class="num">' + pad(i + 1) + '</th><td>' + esc(d.meals[0] || '—') + '</td><td>' + esc(d.meals[1] || '—') + '</td><td>' + esc(d.meals[2] || '—') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
-      '<div><h3>住宿</h3><ol class="stay-list">' + (stayRows(it).map(function (r) { return '<li><span class="num">' + (r.a === r.b ? 'DAY ' + pad(r.a) : 'DAY ' + pad(r.a) + '–' + pad(r.b)) + '</span><b>' + esc(r.h) + '</b><i>' + (r.b - r.a + 1) + ' 晚</i></li>'; }).join('') || '<li><b>住宿安排依團期確認</b></li>') + '</ol>' +
+    var sit = m ? m.days.map(function (x) { return { meals: x.meals, hotel: x.hotel || x.stay }; }) : it;
+    var stay = !sit.length ? '' : '<section class="stay" id="t-stay"><div class="wrap"><header class="sh on-dark"><p class="sh-en">Dining &amp; Stay</p><h2>餐食與住宿一覽</h2></header>' + (m ? mgTable(m) : '') + '<div class="stay-grid">' +
+      '<div><h3>餐食</h3><table class="stay-t"><thead><tr><th>天</th><th>早餐</th><th>午餐</th><th>晚餐</th></tr></thead><tbody>' + sit.map(function (d, i) { return '<tr><th scope="row" class="num">' + pad(i + 1) + '</th><td>' + esc(d.meals[0] || '—') + '</td><td>' + esc(d.meals[1] || '—') + '</td><td>' + esc(d.meals[2] || '—') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<div><h3>住宿</h3><ol class="stay-list">' + (stayRows(sit).map(function (r) { return '<li><span class="num">' + (r.a === r.b ? 'DAY ' + pad(r.a) : 'DAY ' + pad(r.a) + '–' + pad(r.b)) + '</span><b>' + esc(r.h) + '</b><i>' + (r.b - r.a + 1) + ' 晚</i></li>'; }).join('') || '<li><b>住宿安排依團期確認</b></li>') + '</ol>' +
       '<p class="stay-note">餐食與住宿依最終確認資料為準；如遇客滿或休息，將以同等級安排。</p></div></div></div></section>';
 
     var dates = has ? '<section class="tdates" id="t-dates"><div class="wrap"><header class="sh"><p class="sh-en">Departures &amp; Price</p><h2>出發日期與售價</h2><p class="sh-side">售價依出發日不同；已成團、收訂中、預排團期，狀態照實標示。</p></header>' +
@@ -447,11 +541,11 @@
       '<aside class="buybox" id="buybox" aria-live="polite"></aside></div></div></section>' :
       '<section class="tdates" id="t-dates"><div class="wrap"><div class="tdates-grid"><div class="tdates-main"><header class="sh"><p class="sh-en">Departures &amp; Price</p><h2>出發日期與售價</h2></header><p>這條行程依人數與日期安排出發，請把預計的日期與人數告訴專員。</p></div><aside class="buybox" id="buybox" aria-live="polite"></aside></div></div></section>';
 
-    $('#tour-root').innerHTML = hero + bar + idea +
+    $('#tour-root').innerHTML = hero + bar + (m ? mgOverview(t, m) + mgFeats(m) + mgDaysSec(m) : idea +
       '<section class="tdays" id="t-days"><div class="wrap"><header class="sh"><p class="sh-en">Day by Day</p><h2>' + (it.length ? '每日行程' : '完整行程') + (t.demoItinerary ? '<span class="demo-chip">示範行程</span>' : '') + '</h2><p class="sh-side">' + (it.length ? '共 ' + it.length + ' 天。每一天的路線、餐食與住宿都寫在這裡。' : '') + '</p></header>' +
       (t.note ? '<p class="note">' + esc(t.note) + '</p>' : '') + days + '<div class="btn-row">' + docs + '</div>' +
-      (t.src ? '<p class="fine">路線資料來源：<a href="' + esc(t.src) + '" target="_blank" rel="noopener">格緻原站行程頁</a>。行程手冊可能保留舊團期或參考航班，報名前請確認最新版本。</p>' : '') + '</div></section>' +
-      stay + dates +
+      (t.src ? '<p class="fine">路線資料來源：<a href="' + esc(t.src) + '" target="_blank" rel="noopener">格緻原站行程頁</a>。行程手冊可能保留舊團期或參考航班，報名前請確認最新版本。</p>' : '') + '</div></section>') +
+      stay + (m ? mgCredits(m) : '') + dates +
       '<section class="ext-band" id="t-ext"><div class="wrap ext-band-in"><div><p class="sh-en">Stay On</p><h2>這一團可以延回</h2><p>跟完 ' + t.days + ' 天還不想回來？報名時告訴我們想多留幾天，團體行程結束後您留在當地繼續玩' + (t.region === 'europe' ? '，可以接上合作的 Trip2EU 歐洲循環巴士再走幾天，或自己慢慢走。' : '，行程自己安排。') + '</p></div><div class="btn-row"><a class="btn btn-light" href="#extend">看怎麼延回</a><a class="btn btn-ghost" href="#contact" data-inquiry="延回續玩" data-trip="' + esc(t.title) + '">詢問延回</a></div></div></section>' +
       '<section class="tfaq" id="t-book"><div class="wrap tfaq-in"><header class="sh"><p class="sh-en">Before You Go</p><h2>關於這趟旅程，想先知道的事</h2></header><div class="faq">' +
       FAQ.map(function (q, i) { return '<details' + (i ? '' : ' open') + '><summary><span class="num">Q' + (i + 1) + '</span>' + q[0] + '</summary><p>' + q[1] + '</p></details>'; }).join('') +
@@ -460,6 +554,7 @@
       '<div class="buybar" id="buybar"></div>';
     if (has) { renderDates($('#tour-root .dates')); renderGroupTable(t); }
     renderBuybox(t); paintFav();
+    if (m) mgShow(1);
   }
 
   /* ---------- 行程列表（地區／線別／產品線／搜尋共用） ---------- */
@@ -1100,6 +1195,7 @@
       if (e.target.closest('.hd-book, .nav-cta a[href="#booking"]') && CUR_TOUR && deps(CUR_TOUR).length) { S.bk.tour = CUR_TOUR.id; S.bk.date = selected(CUR_TOUR); S.bk.done = null; }
       var fb = e.target.closest('[data-fav]'); if (fb) { e.preventDefault(); toggleFav(fb.getAttribute('data-fav')); return; }
       var mt = e.target.closest('[data-mtab]'); if (mt) { S.mtab = mt.getAttribute('data-mtab'); if (document.documentElement.getAttribute('data-view') === 'member') { if (mt.tagName === 'A') e.preventDefault(); renderMember(); } }
+      var mg = e.target.closest('[data-mgday]'); if (mg) { mgShow(mg.getAttribute('data-mgday'), !mg.hasAttribute('data-noscroll')); return; }
       var a = e.target.closest('[data-scroll],[data-inquiry],[data-trip],[data-book],[data-reset],[data-pickdate],[data-sale],[data-season],[data-dbstatus]'); if (!a) return;
       if (a.hasAttribute('data-dbstatus')) S.db = DB0({ status: a.getAttribute('data-dbstatus') });
       if (a.hasAttribute('data-sale')) S.db = DB0({ sale: true });
