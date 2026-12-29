@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /gezhi-travel/booking/
+Disallow: /gezhi-travel/member/
+
+Sitemap: https://best-yin.github.io/gezhi-travel/sitemap.xml

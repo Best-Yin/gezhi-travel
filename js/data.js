@@ -37,6 +37,12 @@
     },
 
     /* 早鳥優惠（Best 2026-12-28 定）：[出發前幾天以前付訂, 兩人同行的第二人減多少]。regions 是適用的地區；特價團不適用 */
+    /* 流量追蹤：填入代碼才會載入，留空就不載。只在正式網址生效，Claude 版與離線版不載 */
+    track: { ga4: '', metaPixel: '' },
+    /* 行程網址的英文名：/tours/sh401-dolomiti/。沒填的行程網址就是 /tours/sh編號/ */
+    slugs: { 401: 'dolomiti', 402: 'norway-fjords', 403: 'czech' },
+    /* 旅人手記：回國後投稿的稿費（安可幣），一人一團領一次 */
+    story: { short: { words: 300, photos: 3, coin: 200 }, long: { words: 1000, photos: 8, coin: 500 } },
     early: { regions: ['europe'], tiers: [[90, 12000], [60, 8000], [30, 5000]],
       first: [{ tour: 401, date: '2027-06-19', off: 15000, pairs: 5, name: '首發限定' }] },
     /* 第 1、2 層：地區與線別（地區可以再設 areas 分區，線別用 area 指到分區，例：歐洲 › 南歐 › 義大利） */

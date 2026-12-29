@@ -9,7 +9,7 @@
   var pad = function (n) { return String(n).padStart(2, '0'); };
   var str = function (v) { return v == null ? '' : String(v); };
   /* 圖片：內建圖（img/ 資料夾）或後台上傳的照片（/_blob/ 開頭） */
-  var imgSrc = function (v) { v = str(v); if (/^\/_blob\/[A-Za-z0-9_-]+$/.test(v)) return v; v = v.replace(/[^A-Za-z0-9._-]/g, ''); return (window.GZIMG && window.GZIMG[v]) || 'img/' + v; };
+  var imgSrc = function (v) { v = str(v); if (/^\/_blob\/[A-Za-z0-9_-]+$/.test(v)) return v; v = v.replace(/[^A-Za-z0-9._-]/g, ''); return (window.GZIMG && window.GZIMG[v]) || (window.GZ_BASE || '') + 'img/' + v; };
   var safeHref = function (h) { h = str(h); return /^#[A-Za-z0-9_-]*$/.test(h) ? h : '#tours'; };
   var safeColor = function (c) { c = str(c); return /^#[0-9a-fA-F]{6}$/.test(c) ? c : '#2f4f82'; };
   var keyOk = function (k) { return /^[A-Za-z0-9_-]{1,40}$/.test(str(k)); };
@@ -426,7 +426,7 @@
     return '<div class="early">' + kick + '<div class="eh-top">' + big(now.off, '') + stub + '</div>' +
       '<p class="eh-price"><span>這一團第二人</span><s class="num">' + money(d.price) + '</s><b class="num">' + money(d.price - now.off) + '</b></p>' +
       (fi ? '<p class="eh-note">名額以訂金入帳順序為準，額滿後改用下面的早鳥級距；兩種優惠擇一' + (now.tier ? '。第 ' + (fi.pairs + 1) + ' 對起，今天付訂第二人減 ' + money(now.tier) : '') + '</p>' : '') +
-      steps(now, left, d.date) + fine + '</div>';
+      steps(now, left, d.date) + '<p class="eh-act">' + lineBtn('eh-line', '早鳥截止前請提醒我：' + t.title + '，' + md(d.date) + ' 出發', '截止前用 LINE 提醒我', 'early-remind') + '</p>' + fine + '</div>';
   }
   function countUp(root) {
     if (!root || !window.IntersectionObserver || !window.requestAnimationFrame || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
@@ -444,7 +444,8 @@
     if (!deps(t).length) {
       var bm = magOf(t), bp = bm && bm.plan ? esc(bm.plan.label) + ' ' + money(bm.plan.n) + ' 起' : bm && bm.priceText ? esc(bm.priceText) : '洽詢專員';
       box.innerHTML = '<p class="bb-label">出發團期與費用</p><p class="bb-price ask">' + bp + '</p><p class="bb-sub">' + (bm && (bm.plan || bm.priceText) ? esc(bm.plan ? bm.plan.note : bm.season + '，' + bm.limit) : '按出發日期、人數與方案確認報價。') + '</p>' +
-        '<a class="btn btn-primary btn-block" href="#contact" data-trip="' + esc(t.title) + '">詢問這個行程</a><a class="btn btn-line btn-block" href="' + esc(GZ.links.line) + '" target="_blank" rel="noopener">LINE 諮詢</a>';
+        lineBtn('btn btn-red btn-block bb-notify', '團期公布時請通知我：' + t.title, '團期公布，LINE 通知我', 'notify') + '<p class="bb-hint">按下會開啟格緻官方 LINE，並幫您帶好這句話，送出就完成登記<br>不用 LINE 的話，也可以<a href="' + esc(mailMsg('團期公布時請通知我：' + t.title)) + '" data-lead="notify-mail">寄 Email 登記</a></p>' +
+        '<a class="btn btn-primary btn-block" href="#contact" data-trip="' + esc(t.title) + '">詢問這個行程</a>' + (bm ? lineBtn('btn btn-line btn-block', '我想要這一團的行程書：' + t.title, 'LINE 索取行程書', 'brochure') : '<a class="btn btn-line btn-block" href="' + esc(GZ.links.line) + '" target="_blank" rel="noopener">LINE 諮詢</a>');
       if (bar) bar.innerHTML = '<span class="bar-info"><small>出發團期與費用</small><b>' + bp + '</b></span><a class="btn btn-red" href="#contact" data-trip="' + esc(t.title) + '">詢問這個行程</a>';
       var eb0 = $('#early-box'); if (eb0) { eb0.innerHTML = earlyHtml(t, null); countUp(eb0); }
       return;
@@ -636,8 +637,9 @@
       stay + (m ? mgCredits(m) : '') + dates +
       '<section class="ext-band" id="t-ext"><div class="wrap ext-band-in"><div><p class="sh-en">Stay On</p><h2>這一團可以延回</h2><p>跟完 ' + t.days + ' 天還不想回來？報名時告訴我們想多留幾天，團體行程結束後您留在當地繼續玩' + (t.region === 'europe' ? '，可以接上合作的 Trip2EU 歐洲循環巴士再走幾天，或自己慢慢走。' : '，行程自己安排。') + '</p></div><div class="btn-row"><a class="btn btn-light" href="#extend">看怎麼延回</a><a class="btn btn-ghost" href="#contact" data-inquiry="延回續玩" data-trip="' + esc(t.title) + '">詢問延回</a></div></div></section>' +
       '<section class="tfaq" id="t-book"><div class="wrap tfaq-in"><header class="sh"><p class="sh-en">Before You Go</p><h2>關於這趟旅程，想先知道的事</h2></header><div class="faq">' +
-      FAQ.concat(earlyTour(t) && has ? [['早鳥優惠怎麼算？', '歐洲系列全線統一，兩人同行，第二人現折。' + GZ.early.tiers.map(function (x) { return '出發前 ' + x[0] + ' 天以前付訂減 ' + money(x[1]); }).join('，') + '。' + (GZ.early.first || []).filter(function (x) { return x.tour === t.id; }).map(function (x) { return md(x.date) + ' 首發團另有' + x.name + '：前 ' + x.pairs + ' 對第二人減 ' + money(x.off) + '，和早鳥級距擇一。'; }).join('') + EARLY_RULES]] : []).map(function (q, i) { return '<details' + (i ? '' : ' open') + '><summary><span class="num">Q' + (i + 1) + '</span>' + q[0] + '</summary><p>' + q[1] + '</p></details>'; }).join('') +
+      tourFaq(t).concat(FAQ).concat(earlyTour(t) && has ? [['早鳥優惠怎麼算？', '歐洲系列全線統一，兩人同行，第二人現折。' + GZ.early.tiers.map(function (x) { return '出發前 ' + x[0] + ' 天以前付訂減 ' + money(x[1]); }).join('，') + '。' + (GZ.early.first || []).filter(function (x) { return x.tour === t.id; }).map(function (x) { return md(x.date) + ' 首發團另有' + x.name + '：前 ' + x.pairs + ' 對第二人減 ' + money(x.off) + '，和早鳥級距擇一。'; }).join('') + EARLY_RULES]] : []).map(function (q, i) { return '<details' + (i ? '' : ' open') + '><summary><span class="num">Q' + (i + 1) + '</span>' + q[0] + '</summary><p>' + q[1] + '</p></details>'; }).join('') +
       '</div><div class="tfaq-cta"><p>還有其他問題？專員一對一回覆。</p><a class="btn btn-line" href="' + esc(GZ.links.line) + '" target="_blank" rel="noopener">LINE 諮詢</a>' + (has ? '' : ask) + '<a class="tfaq-tel num" href="tel:+886225420560">02-2542-0560</a></div></div></section>' +
+      storyHtml(t) +
       '<section class="sec wrap" id="t-rel"><header class="sh"><p class="sh-en">You May Also Like</p><h2>您可能也想去</h2><a class="more" href="#l-' + l.line.key + '">' + esc(l.line.name) + '全部行程</a></header><div class="cards">' + related.slice(0, 4).map(card).join('') + '</div></section>' +
       '<div class="buybar" id="buybar"></div>';
     if (has) { renderDates($('#tour-root .dates')); renderGroupTable(t); }
@@ -1033,7 +1035,7 @@
         '<form id="mb-form" novalidate>' + (join ? '<label for="mb-name">姓名<input id="mb-name" type="text" autocomplete="name"></label>' : '') +
         '<label for="mb-id">手機或 Email<input id="mb-id" type="text" autocomplete="username" placeholder="09xx-xxx-xxx 或 name@example.com"></label>' +
         '<label for="mb-pw">密碼<input id="mb-pw" type="password" autocomplete="' + (join ? 'new-password' : 'current-password') + '"></label>' +
-        (join ? '<label class="check" for="mb-agree"><input type="checkbox" id="mb-agree"><span>我同意會員條款與隱私權政策</span></label>' : '') +
+        (join ? '<label class="check" for="mb-agree"><input type="checkbox" id="mb-agree"><span>我同意會員條款與<a href="#privacy">隱私權政策</a></span></label><label class="check" for="mb-news"><input type="checkbox" id="mb-news"><span>我願意收到格緻的新行程與優惠訊息（LINE 或 Email），之後隨時可以取消</span></label>' : '') +
         '<p class="err" id="mb-err" role="alert"></p><button class="btn btn-primary btn-block btn-lg" type="submit">' + (join ? '建立會員' : '登入') + '</button></form>' +
         '<p class="mb-or"><span>或使用</span></p><div class="mb-sso"><button type="button" class="btn btn-line btn-block" data-sso="LINE">LINE 帳號' + (join ? '加入' : '登入') + '</button><button type="button" class="btn btn-outline btn-block" data-sso="Google">Google 帳號' + (join ? '加入' : '登入') + '</button></div>' +
         '<p class="fine">這是設計稿：按下' + (join ? '建立會員' : '登入') + '只會在這次瀏覽中模擬會員狀態，不會建立帳號，也不會儲存密碼。正式上線時接上會員系統。</p></div></div>' +
@@ -1210,13 +1212,195 @@
     });
   }
 
+
+  /* ---------- 正式網址：每一頁一個獨立網址，搜尋引擎與 AI 才讀得到每一團
+     有 window.GZ_BASE（對外網站的建置程式會寫進去）才啟用；Claude 版與離線版沒有，照舊用 # 切頁 ---------- */
+  var BASE = window.GZ_BASE || '', PRETTY = !!BASE, ROUTE = 'home';
+  var VPATH = { home: '', tours: 'tours/', themes: 'themes/', departures: 'departures/', booking: 'booking/', tenders: 'tenders/', flights: 'flights/', custom: 'custom/', about: 'about/', contact: 'contact/', member: 'member/', encore: 'encore/', extend: 'stay-on/', stories: 'stories/', privacy: 'privacy/' };
+  function slugOf(t) { var g = (GZ.slugs || {})[t.id]; return 'sh' + t.id + (g ? '-' + String(g).replace(/[^a-z0-9-]/g, '') : ''); }
+  function pathOf(h) {
+    var m, x;
+    if (VPATH.hasOwnProperty(h)) return VPATH[h];
+    if ((m = /^tour-(\d+)$/.exec(h)) && (x = tourById(m[1]))) return 'tours/' + slugOf(x) + '/';
+    if ((m = /^r-(.+)$/.exec(h)) && regionOf(m[1])) return m[1] + '/';
+    if ((m = /^a-(.+)$/.exec(h)) && (x = areaOf(m[1]))) return x.region.key + '/' + m[1] + '/';
+    if ((m = /^l-(.+)$/.exec(h)) && (x = lineOf(m[1]))) return x.region.key + '/' + m[1] + '/';
+    if ((m = /^s-(.+)$/.exec(h)) && seriesOf(m[1])) return 'themes/' + m[1] + '/';
+    return null;
+  }
+  function routeOfPath(p) {
+    var g = String(p || '').replace(/[?#].*$/, '').replace(/index\.html$/, '').split('/').filter(Boolean), k, m;
+    if (!g.length) return 'home';
+    if (g[0] === 'tours' && g[1]) return (m = /^sh(\d+)/.exec(g[1])) && tourById(m[1]) ? 'tour-' + m[1] : 'tours';
+    if (g[0] === 'themes' && g[1]) return seriesOf(g[1]) ? 's-' + g[1] : 'themes';
+    for (k in VPATH) if (VPATH[k] === g[0] + '/') return k;
+    if (regionOf(g[0])) return !g[1] ? 'r-' + g[0] : areaOf(g[1]) ? 'a-' + g[1] : lineOf(g[1]) ? 'l-' + g[1] : 'r-' + g[0];
+    return 'home';
+  }
+  function urlOf(h) { var al = ALIAS[h], q = pathOf(al ? al[0] : h); return q === null ? null : BASE + q; }
+  function hrefRoute(href) {
+    if (!href) return null;
+    if (href.charAt(0) === '#') return decodeURIComponent(href.slice(1)) || 'home';
+    if (PRETTY && href.indexOf(BASE) === 0 && href.charAt(1) !== '/' && /(^|\/)$/.test(href.slice(BASE.length).replace(/[?#].*$/, ''))) return routeOfPath(href.slice(BASE.length));
+    return null;
+  }
+  function go(h, replace) {
+    if (!PRETTY) { if (location.hash === '#' + h) route(); else location.hash = h; return; }
+    var u = h === 'admin' ? BASE + '#admin' : urlOf(h);
+    if (u === null) { h = 'home'; u = BASE; }
+    ROUTE = h;
+    if (location.pathname + location.hash !== u) history[replace ? 'replaceState' : 'pushState'](null, '', u);
+    route(); setMeta(); track('page_view', { page_path: u });
+  }
+  function bootRoute() {
+    var h = decodeURIComponent(location.hash.slice(1));
+    if (h && (h === 'admin' || urlOf(h) !== null)) { ROUTE = h; if (h !== 'admin') history.replaceState(null, '', urlOf(h)); }
+    else ROUTE = routeOfPath(location.pathname.slice(BASE.length));
+  }
+  /* 畫面上的 # 連結改寫成真正的網址（保留 data-h 給程式認），搜尋引擎跟著連結才走得到每一頁 */
+  var fixT = 0;
+  function fixLinks() {
+    fixT = 0;
+    $$('a[href^="#"]').forEach(function (a) { var h = decodeURIComponent(a.getAttribute('href').slice(1)), u = h && h !== 'admin' ? urlOf(h) : null; if (u !== null) { a.setAttribute('data-h', h); a.setAttribute('href', u + (ALIAS[h] ? '#' + ALIAS[h][1] : '')); } });
+  }
+  function watchLinks() { fixLinks(); if (window.MutationObserver) new MutationObserver(function () { if (!fixT) fixT = setTimeout(fixLinks, 60); }).observe(document.body, { childList: true, subtree: true }); }
+
+  /* ---------- 搜尋引擎與 AI 讀的資料：每一頁的標題、摘要、分享圖、結構化資料 ---------- */
+  var BRAND = '格緻旅行社';
+  function plain(v) { return String(v == null ? '' : v).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); }
+  function clip(v, n) { v = plain(v); return v.length > n ? v.slice(0, n - 1) + '…' : v; }
+  function absUrl(h) { var u = PRETTY ? urlOf(h) : null; return (window.GZ_ORIGIN || (PRETTY ? location.origin : '')) + (u === null ? '#' + h : u); }
+  function absImg(v) { var u = imgSrc(v); return /^https?:/.test(u) ? u : (window.GZ_ORIGIN || (PRETTY ? location.origin : '')) + u; }
+  function crumbLd(list) { return { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map(function (x, i) { return { '@type': 'ListItem', position: i + 1, name: x[0], item: absUrl(x[1]) }; }) }; }
+  function orgLd() {
+    var c = GZ.company || {}, L = GZ.links || {};
+    return { '@context': 'https://schema.org', '@type': 'TravelAgency', name: BRAND, alternateName: 'S.H. Tours', url: absUrl('home'), logo: absImg('gezhi-logo.png'), image: absImg('gezhi-logo.png'), foundingDate: '1984', telephone: c.tel ? '+886-' + String(c.tel).replace(/^0/, '') : undefined, email: c.email,
+      address: c.address ? { '@type': 'PostalAddress', streetAddress: c.address, addressLocality: '台北市', addressCountry: 'TW' } : undefined,
+      identifier: c.license, sameAs: ['facebook', 'instagram', 'youtube', 'lineOA'].map(function (k) { return L[k]; }).filter(Boolean) };
+  }
+  function tourFaq(t) {
+    var m = magOf(t), has = deps(t).length, out = [], fact = function (k) { var f = m && (m.facts || []).filter(function (x) { return x[0] === k; })[0]; return f ? f[1] : ''; };
+    out.push(['這一團幾天？搭哪一家航空？', esc(daysText(t)) + '，' + esc(fact('航空') || t.airline) + (fact('進出') ? '，' + esc(fact('進出')) : '')]);
+    if (has) out.push(['什麼時候出發？售價多少？', deps(t).filter(canBook).slice(0, 8).map(function (d) { return slash(d.date) + '（' + parts(d.date).w + '）'; }).join('、') + ' 出發，每人 ' + money(minPrice(t)) + ' 起' + (t.deposit ? '，訂金每席 ' + money(t.deposit) : '')]);
+    else if (m && (m.plan || m.priceText)) out.push(['什麼時候出發？售價多少？', esc(m.season || '') + (m.plan ? '，' + esc(m.plan.label) + '每人 ' + money(m.plan.n) + ' 起，' + esc(m.plan.note) : '，' + esc(m.priceText)) + '。團期公布後可以用 LINE 通知您']);
+    var hotels = []; (t.itinerary || []).forEach(function (d) { var h = plain(d.hotel); if (h && !/^(機上|—|-)$/.test(h) && hotels.indexOf(h) < 0) hotels.push(h); });
+    if (hotels.length) out.push(['住在哪裡？', hotels.slice(0, 8).map(esc).join('；')]);
+    if (m && fact('亮點')) out.push(['這一團的重點是什麼？', esc(fact('亮點')).replace(/／/g, '、')]);
+    return out;
+  }
+  function tourLd(t) {
+    var l = lineOf(t.line), m = magOf(t), list = deps(t).filter(canBook), p = minPrice(t);
+    var trip = { '@context': 'https://schema.org', '@type': 'TouristTrip', name: t.title, description: clip(t.lead + '。' + (t.points || []).join('、'), 300), image: [absImg(t.img || t.card)], url: absUrl('tour-' + t.id), identifier: code(t),
+      touristType: l ? l.region.name + '團體旅遊' : undefined, provider: { '@type': 'TravelAgency', name: BRAND, url: absUrl('home') },
+      itinerary: { '@type': 'ItemList', numberOfItems: (t.itinerary || []).length, itemListElement: (t.itinerary || []).map(function (d, i) { return { '@type': 'ListItem', position: i + 1, name: 'Day ' + (i + 1) + '　' + plain(d.city) + '｜' + plain(d.title) }; }) } };
+    /* 只有照行程書上架、團期售價已確認的團，才把價格交給搜尋引擎 */
+    if (m && list.length && p !== null) trip.offers = list.map(function (d) { return { '@type': 'Offer', name: slash(d.date) + ' 出發', price: d.price, priceCurrency: 'TWD', availability: 'https://schema.org/' + (d.avail > 0 ? 'InStock' : 'SoldOut'), validFrom: todayIso(), url: absUrl('tour-' + t.id) }; });
+    var faq = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: tourFaq(t).map(function (q) { return { '@type': 'Question', name: plain(q[0]), acceptedAnswer: { '@type': 'Answer', text: plain(q[1]) } }; }) };
+    var cr = [[BRAND, 'home']]; if (l) { cr.push([l.region.name, 'r-' + l.region.key]); if (l.area) cr.push([l.area.name, 'a-' + l.area.key]); cr.push([l.line.name, 'l-' + l.line.key]); } cr.push([t.title, 'tour-' + t.id]);
+    return [trip, faq, crumbLd(cr)];
+  }
+  function listLd(name, h, tours, cr) {
+    return [{ '@context': 'https://schema.org', '@type': 'ItemList', name: name, url: absUrl(h), numberOfItems: tours.length, itemListElement: tours.map(function (t, i) { return { '@type': 'ListItem', position: i + 1, name: t.title, url: absUrl('tour-' + t.id) }; }) }, crumbLd(cr)];
+  }
+  function seoFor(h) {
+    var m, x, t, ts, names = function (a) { return a.slice(0, 6).map(function (t) { return t.title; }).join('、'); }, o = { title: '', desc: '', img: 'hero-matterhorn.jpg', ld: [], noindex: false };
+    if ((m = /^tour-(\d+)$/.exec(h)) && (t = tourById(m[1]))) {
+      x = lineOf(t.line); var mg = magOf(t), pr = minPrice(t);
+      o.title = t.title + '｜' + (x ? x.line.name + '旅遊團' : '團體旅遊') + '｜' + BRAND;
+      o.desc = clip(t.lead + '。' + daysText(t) + '，' + t.airline + (pr !== null ? '，每人 ' + money(pr) + ' 起' : mg && mg.plan ? '，' + mg.plan.label + ' ' + money(mg.plan.n) + ' 起' : '') + '。' + (t.points || []).slice(0, 4).join('、'), 155);
+      o.img = t.img || t.card; o.ld = tourLd(t);
+    } else if ((m = /^r-(.+)$/.exec(h)) && (x = regionOf(m[1]))) {
+      ts = GZ.tours.filter(function (t) { return t.region === x.key; });
+      o.title = x.name + '旅遊團｜行程、團期與售價｜' + BRAND; o.desc = clip((x.intro || '') + '。' + BRAND + x.name + '團體行程 ' + ts.length + ' 條：' + names(ts), 155); o.img = x.img || o.img;
+      o.ld = listLd(x.name + '旅遊團', h, ts, [[BRAND, 'home'], [x.name, h]]);
+    } else if ((m = /^a-(.+)$/.exec(h)) && (x = areaOf(m[1]))) {
+      var ks = x.lines.map(function (l) { return l.key; }); ts = GZ.tours.filter(function (t) { return ks.indexOf(t.line) > -1; });
+      o.title = x.area.name + '旅遊團｜' + x.lines.map(function (l) { return l.name; }).join('、') + '｜' + BRAND; o.desc = clip(BRAND + x.area.name + '團體行程 ' + ts.length + ' 條：' + names(ts), 155); o.img = (ts[0] && (ts[0].img || ts[0].card)) || x.region.img || o.img;
+      o.ld = listLd(x.area.name + '旅遊團', h, ts, [[BRAND, 'home'], [x.region.name, 'r-' + x.region.key], [x.area.name, h]]);
+    } else if ((m = /^l-(.+)$/.exec(h)) && (x = lineOf(m[1]))) {
+      ts = GZ.tours.filter(function (t) { return t.line === x.line.key; });
+      o.title = x.line.name + '旅遊團｜行程、團期與售價｜' + BRAND; o.desc = clip(BRAND + x.line.name + '團體行程' + (ts.length ? ' ' + ts.length + ' 條：' + names(ts) : '規劃中，可先用 LINE 留言，開團時通知您'), 155); o.img = x.line.img || (ts[0] && (ts[0].img || ts[0].card)) || o.img;
+      o.ld = listLd(x.line.name + '旅遊團', h, ts, [[BRAND, 'home'], [x.region.name, 'r-' + x.region.key]].concat(x.area ? [[x.area.name, 'a-' + x.area.key]] : []).concat([[x.line.name, h]]));
+    } else if ((m = /^s-(.+)$/.exec(h)) && (x = seriesOf(m[1]))) {
+      ts = GZ.tours.filter(function (t) { return (t.series || []).indexOf(x.key) > -1; });
+      o.title = x.name + '｜主題旅遊｜' + BRAND; o.desc = clip((x.intro || x.lead || x.name) + '。' + (ts.length ? names(ts) : ''), 155); o.img = x.img || o.img;
+      o.ld = listLd(x.name, h, ts, [[BRAND, 'home'], ['主題旅遊', 'themes'], [x.name, h]]);
+    } else if (h === 'home' || !VPATH.hasOwnProperty(h)) {
+      o.title = BRAND + ' S.H. Tours｜歐洲、美洲、亞洲團體旅遊';
+      o.desc = clip(BRAND + '（S.H. Tours）1984 年成立，' + ((GZ.company || {}).license || '') + '。歐洲、美洲、亞洲、中東與非洲團體旅遊，行程、團期與售價都寫在網站上', 155);
+      o.ld = [orgLd(), { '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, alternateName: 'S.H. Tours', url: absUrl('home'), inLanguage: 'zh-Hant-TW' }];
+    } else {
+      var v = $('.view[data-view="' + h + '"]'), h1 = v && v.querySelector('h1'), lead = v && v.querySelector('.lh-in h1 ~ p, .lh-lead');
+      var name = h === 'tours' ? '全部行程與團期' : plain(h1 ? h1.textContent : h);
+      o.title = name + '｜' + BRAND; o.desc = clip((lead ? lead.textContent : name) + '。' + BRAND + ' S.H. Tours', 155);
+      o.ld = [crumbLd([[BRAND, 'home'], [name, h]])];
+      o.noindex = h === 'booking' || h === 'member';
+    }
+    return o;
+  }
+  function setMeta() {
+    if (!PRETTY) return;
+    var h = ALIAS[ROUTE] ? ALIAS[ROUTE][0] : ROUTE, o = seoFor(h), set = function (sel, attr, v) { var el = document.head.querySelector(sel); if (el) el.setAttribute(attr, v); };
+    document.title = o.title; set('meta[name="description"]', 'content', o.desc); set('link[rel="canonical"]', 'href', absUrl(h));
+    set('meta[property="og:title"]', 'content', o.title); set('meta[property="og:description"]', 'content', o.desc); set('meta[property="og:url"]', 'content', absUrl(h)); set('meta[property="og:image"]', 'content', absImg(o.img));
+  }
+  function allRoutes() {
+    var out = Object.keys(VPATH);
+    GZ.regions.forEach(function (r) { out.push('r-' + r.key); (r.areas || []).forEach(function (a) { out.push('a-' + a.key); }); r.lines.forEach(function (l) { out.push('l-' + l.key); }); });
+    GZ.series.forEach(function (s) { out.push('s-' + s.key); });
+    GZ.tours.forEach(function (t) { out.push('tour-' + t.id); });
+    return out;
+  }
+  window.GZSEO = { routes: allRoutes, path: pathOf, meta: seoFor, abs: absUrl, img: absImg };
+
+  /* ---------- 流量追蹤：GZ.track 有填代碼、而且在正式網址才載入 ---------- */
+  function track(ev, data) {
+    try { if (window.gtag) window.gtag('event', ev, data || {}); if (window.fbq) window.fbq(ev === 'page_view' ? 'track' : 'trackCustom', ev === 'page_view' ? 'PageView' : ev, data || {}); } catch (e) {}
+  }
+  function trackBoot() {
+    var T = GZ.track || {}, add = function (src) { var s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); };
+    if (!PRETTY) return;
+    if (/^G-[A-Z0-9]+$/.test(T.ga4 || '')) { window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); }; window.gtag('js', new Date()); window.gtag('config', T.ga4); add('https://www.googletagmanager.com/gtag/js?id=' + T.ga4); }
+    if (/^\d{6,20}$/.test(T.metaPixel || '')) { var n = window.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; n.push = n; n.loaded = true; n.version = '2.0'; n.queue = []; add('https://connect.facebook.net/en_US/fbevents.js'); window.fbq('init', T.metaPixel); window.fbq('track', 'PageView'); }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a,button'); if (!a) return;
+      if (a.hasAttribute('data-book')) track('begin_checkout', { item_id: 'SH' + a.getAttribute('data-book') });
+      else if (a.hasAttribute('data-lead')) track('generate_lead', { method: 'line', label: a.getAttribute('data-lead') });
+      else if (/line\.me/.test(a.getAttribute('href') || '')) track('contact_line', {});
+    });
+  }
+
+  /* ---------- LINE 留言：通知我、索取行程書、投稿，都是開官方 LINE 並帶好一句話，現在就能用 ---------- */
+  function lineMsg(text) { var id = (GZ.links && GZ.links.lineId) || ''; return id ? 'https://line.me/R/oaMessage/' + encodeURIComponent(id) + '/?' + encodeURIComponent(text) : ((GZ.links && GZ.links.line) || '#contact'); }
+  function mailMsg(subject) { var m = (GZ.company && GZ.company.email) || ''; return m ? 'mailto:' + m + '?subject=' + encodeURIComponent(subject) : '#contact'; }
+  function lineBtn(cls, text, label, lead) { return '<a class="' + cls + '" href="' + esc(lineMsg(text)) + '" target="_blank" rel="noopener" data-lead="' + esc(lead) + '">' + label + '</a>'; }
+  function storyRules() { var s = GZ.story; return s ? [['短評', s.short], ['完整手記', s.long]] : []; }
+  function storyHtml(t) {
+    if (!GZ.story) return '';
+    return '<section class="tstory" id="t-story"><div class="wrap"><header class="sh"><p class="sh-en">Traveller’s Notes</p><h2>旅人手記</h2><p class="sh-side">參團旅客親筆寫的，不是廣告文案</p></header>' +
+      '<div class="tstory-in"><p class="tstory-empty">這一團還沒有手記<br><span>回國後寫下您的這趟旅程，刊出就送安可幣</span></p>' +
+      '<ul class="tstory-pay">' + storyRules().map(function (r) { return '<li><b>' + r[0] + '</b><span>' + r[1].words + ' 字以上，附 ' + r[1].photos + ' 張自己拍的照片</span><i class="num">' + commas(r[1].coin) + '<small> 安可幣</small></i></li>'; }).join('') + '</ul>' +
+      '<p class="tstory-act">' + lineBtn('btn btn-line', '我要投稿旅人手記：' + t.title, '用 LINE 投稿', 'story') + '<a class="btn btn-outline" href="#stories">看投稿辦法</a></p></div></div></section>';
+  }
+
+  function renderStories() {
+    var el = $('#stories-root'); if (!el || !GZ.story) return;
+    el.innerHTML = '<section class="sec wrap"><header class="sh"><p class="sh-en">Writer’s Fee</p><h2>刊出就有稿費</h2><p class="sh-side">稿費以安可幣發給，1 幣抵 NT$1，下次報名可以用</p></header>' +
+      '<div class="ext-ways">' + storyRules().map(function (r, i) { return '<div class="ext-way"><p class="ext-n">' + (i ? 'II' : 'I') + '</p><h3>' + r[0] + '：' + commas(r[1].coin) + ' 安可幣</h3><p>' + r[1].words + ' 字以上，附 ' + r[1].photos + ' 張自己拍的照片。' + (i ? '把每一天去了哪裡、看到什麼、最難忘的是哪一段寫下來' : '寫下這一團最想告訴朋友的幾件事') + '</p></div>'; }).join('') + '</div></section>' +
+      '<section class="ext-how"><div class="wrap"><header class="sh on-dark"><p class="sh-en">How It Works</p><h2>怎麼投稿</h2><p class="sh-side">回國後隨時可以寫，不限時間</p></header>' +
+      '<ol class="steps on-dark"><li><b>用 LINE 把文字與照片傳給格緻</b><span>告訴我們您參加的是哪一團、哪一天出發</span></li><li><b>編輯確認與校對</b><span>確認是您參加的那一團，只做錯字與版面的小幅整理</span></li><li><b>刊在那一團的行程頁</b><span>刊出後，安可幣記入您的會員帳戶</span></li></ol></div></section>' +
+      '<section class="sec wrap"><header class="sh"><p class="sh-en">The Rules</p><h2>投稿前請先看</h2></header><ul class="rule-list">' +
+      ['限實際參團的旅客本人投稿，每人每一團領一次稿費', '照片要是自己拍的；照片裡有其他團員，請先徵得對方同意', '可以請 AI 幫忙整理文字，但內容要是您這一團真的經歷的事', '刊出時會標明「參團旅客投稿，已獲贈安可幣」', '投稿即同意格緻把文字與照片用在官網、社群與文宣', '是否刊出與文字編修，由格緻編輯決定'].map(function (x) { return '<li>' + x + '</li>'; }).join('') +
+      '</ul><p class="tstory-act">' + lineBtn('btn btn-line', '我要投稿旅人手記', '用 LINE 投稿', 'story') + '<a class="btn btn-outline" href="#encore">看安可幣怎麼用</a></p></section>';
+  }
+
   /* ---------- 路由 ---------- */
   var CUR_TOUR = null;
-  var VIEWS = ['home', 'themes', 'departures', 'booking', 'tenders', 'flights', 'custom', 'about', 'contact', 'admin', 'member', 'encore', 'extend'];
+  var VIEWS = ['home', 'themes', 'departures', 'booking', 'tenders', 'flights', 'custom', 'about', 'contact', 'admin', 'member', 'encore', 'extend', 'stories', 'privacy'];
   var ALIAS = { 'encore-coin': ['encore', 'enc-coin'], 'encore-who': ['encore', 'enc-who'], 'encore-stamp': ['encore', 'enc-stamp'], holidays: ['themes', 'home-fest-sec'], news: ['themes', 'h-news'], cases: ['tenders', 'cases'], 'leader-link': ['tenders', 'leader-link'] };
   function show(view) { $$('.view').forEach(function (v) { v.hidden = v.getAttribute('data-view') !== view; }); }
   function route(keep) {
-    var h = decodeURIComponent((location.hash || '#home').slice(1)), view = h, scrollTo = null, m;
+    var h = PRETTY ? ROUTE : decodeURIComponent((location.hash || '#home').slice(1)), view = h, scrollTo = null, m;
     CUR_TOUR = null;
     if ((m = /^tour-(\d+)$/.exec(h)) && tourById(m[1])) { view = 'tour'; CUR_TOUR = tourById(m[1]); renderTour(CUR_TOUR); }
     else if ((m = /^r-(.+)$/.exec(h)) && regionOf(m[1])) { view = 'list'; resetF({ region: m[1] }); renderList(); }
@@ -1232,6 +1416,7 @@
     if (view === 'booking' && S.member) { if (!S.bk.name) S.bk.name = S.member.name; if (!S.bk.phone) S.bk.phone = S.member.phone; if (!S.bk.email) S.bk.email = S.member.email; if (!S.bk.line) S.bk.line = S.member.line; }
     if (view === 'booking') fillBkFields();
     if (view === 'contact') fillInq();
+    if (view === 'stories') renderStories();
     if (view === 'tenders') renderCases();
     if (view === 'departures') renderBoard();
     if (view === 'tour') showPicked();
@@ -1274,7 +1459,7 @@
     $('#hd-search-btn').addEventListener('click', function () { var q = $('#quick'); q.hidden = !q.hidden; this.setAttribute('aria-expanded', String(!q.hidden)); if (!q.hidden) $('#quick-q').focus(); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(runTune);
     $('#season-pick').addEventListener('change', function (e) { S.season = e.target.value; applySeason(); });
-    $('#coinbar').addEventListener('click', function (e) { var g = e.target.closest && e.target.closest('[data-go]'); if (g) { e.preventDefault(); location.hash = g.getAttribute('data-go'); } });
+    $('#coinbar').addEventListener('click', function (e) { var g = e.target.closest && e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.getAttribute('data-go').replace(/^#/, '')); } });
     $('#mq-toggle').addEventListener('click', function () { var on = $('#marquee').classList.toggle('paused'); $('#coinbar').classList.toggle('paused', on); this.textContent = on ? '播放' : '暫停'; this.setAttribute('aria-pressed', String(on)); });
     $('#demo-bar').hidden = !GZ.demo;
     renderFoot();
@@ -1283,13 +1468,13 @@
     $('#search').addEventListener('submit', function (e) {
       e.preventDefault(); var d = $('#sr-dest').value.split(':'), over = { month: $('#sr-month').value, q: $('#sr-q').value };
       if (d[0] === 'r') over.region = d[1]; if (d[0] === 'l') { over.line = d[1]; over.region = lineOf(d[1]).region.key; }
-      resetF(over); if (location.hash === '#tours') route(); else location.hash = 'tours';
+      resetF(over); go('tours');
     });
     var lo = $('#leader-open');
     if (GZ.links.leaderApp) lo.href = GZ.links.leaderApp;
     else { lo.setAttribute('aria-disabled', 'true'); lo.classList.add('is-off'); $('#leader-note').textContent = '領隊通網址設定後，這個按鈕就能直接開啟。'; }
     bindBooking(); bindCases(); bindInq();
-    $('#quick').addEventListener('submit', function (e) { e.preventDefault(); resetF({ q: $('#quick-q').value }); if (location.hash === '#tours') route(); else location.hash = 'tours'; });
+    $('#quick').addEventListener('submit', function (e) { e.preventDefault(); resetF({ q: $('#quick-q').value }); go('tours'); });
     $('#db-panel').addEventListener('click', function (e) {
       var b = e.target.closest('.db-tab'); if (!b) return;
       if (b.getAttribute('data-k') === 'sale') S.db.sale = !S.db.sale; else S.db[b.getAttribute('data-k')] = b.getAttribute('data-v');
@@ -1302,7 +1487,7 @@
     $('#db-clear').addEventListener('click', function () { S.db = DB0(); renderBoard(); });
     $('#nav-toggle').addEventListener('click', function () { var o = $('#mainnav').classList.toggle('open'); document.documentElement.classList.toggle('nav-open', o); this.setAttribute('aria-expanded', String(o)); });
     document.addEventListener('click', function (e) {
-      if (e.target.closest('.hd-book, .nav-cta a[href="#booking"]') && CUR_TOUR && deps(CUR_TOUR).length) { S.bk.tour = CUR_TOUR.id; S.bk.date = selected(CUR_TOUR); S.bk.done = null; }
+      if (e.target.closest('.hd-book, .nav-cta a[href="#booking"], .nav-cta a[data-h="booking"]') && CUR_TOUR && deps(CUR_TOUR).length) { S.bk.tour = CUR_TOUR.id; S.bk.date = selected(CUR_TOUR); S.bk.done = null; }
       var fb = e.target.closest('[data-fav]'); if (fb) { e.preventDefault(); toggleFav(fb.getAttribute('data-fav')); return; }
       var mt = e.target.closest('[data-mtab]'); if (mt) { S.mtab = mt.getAttribute('data-mtab'); if (document.documentElement.getAttribute('data-view') === 'member') { if (mt.tagName === 'A') e.preventDefault(); renderMember(); } }
       var mg = e.target.closest('[data-mgday]'); if (mg) { mgShow(mg.getAttribute('data-mgday'), !mg.hasAttribute('data-noscroll')); return; }
@@ -1315,10 +1500,25 @@
       if (a.hasAttribute('data-trip')) { if (!a.hasAttribute('data-inquiry')) S.inq.type = '行程諮詢'; S.inq.trip = a.getAttribute('data-trip'); }
       if (a.hasAttribute('data-book')) { S.bk.tour = Number(a.getAttribute('data-book')); S.bk.date = a.getAttribute('data-date') || selected(tourById(S.bk.tour)); S.bk.done = null; }
       if (a.hasAttribute('data-pickdate')) { var p = a.getAttribute('data-pickdate').split('|'); S.sel[p[0]] = p[1]; }
-      if (a.hasAttribute('data-reset')) { resetF(); if (location.hash === '#tours') route(); }
+      if (a.hasAttribute('data-reset')) { resetF(); if (!PRETTY && location.hash === '#tours') route(); }
     });
-    window.addEventListener('hashchange', function () { route(); });
+    window.addEventListener('hashchange', function () {
+      if (!PRETTY) { route(); return; }
+      var h = decodeURIComponent(location.hash.slice(1)); if (h && (h === 'admin' || urlOf(h) !== null)) go(h, true);
+    });
+    if (PRETTY) {
+      document.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var a = e.target.closest('a[href]'); if (!a || a.target === '_blank') return;
+        var h = a.getAttribute('data-h') || hrefRoute(a.getAttribute('href')); if (h === null) return;
+        e.preventDefault(); go(h);
+      });
+      window.addEventListener('popstate', function () { bootRoute(); route(); setMeta(); });
+      bootRoute();
+    }
     route(); noDotWatch();
+    if (PRETTY) { setMeta(); watchLinks(); }
+    trackBoot();
   }
   function renderFoot() {
     $$('[data-foot="regions"]').forEach(function (el) { el.innerHTML = GZ.regions.map(function (r) { return '<a href="#r-' + r.key + '">' + esc(r.name) + '</a>'; }).join(''); });
