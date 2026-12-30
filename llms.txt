@@ -5,7 +5,7 @@
 ## 團體行程
 
 - [義大利最美的一塊拼圖 多洛米蒂八天](https://best-yin.github.io/gezhi-travel/tours/sh401-dolomiti/)：飛抵威尼斯，直奔多洛米蒂。五晚在義大利，四晚留給多洛米蒂：六處纜車來回全含，兩座高山湖，三尖峰走一段山腰步道，最後一晚回到水都威尼斯。8 天，阿聯酋航空，每人 NT$108,000 起。6 處纜車來回全含：塞切達、休斯高原、拉加佐伊、五塔山、薩斯波爾多伊、馬爾莫拉達、4 晚住在多洛米蒂山區，1 晚住威尼斯地…
-- [山海挪威 三峽灣 10 日](https://best-yin.github.io/gezhi-travel/tours/sh402-norway-fjords/)：搭海南航空，遊挪威三峽灣。蓋倫格、納勒伊、哈丹格三段峽灣遊船，弗洛姆與卑爾根兩段景觀鐵道，盧恩與佛洛伊恩兩座登高纜車，七晚住在挪威，從船上仰望，再從山頂俯看。10 天，海南航空。3 段峽灣遊船：蓋倫格峽灣、納勒伊峽灣、哈丹格峽灣、2 段景觀鐵道：弗洛姆鐵道來回、沃斯到卑爾根、2 座登高纜車：盧恩空中纜車、佛…
+- [仲峽之頁 挪威三峽灣 10 日](https://best-yin.github.io/gezhi-travel/tours/sh402-norway-fjords/)：搭海南航空，遊挪威三峽灣。蓋倫格、納勒伊、哈丹格三段峽灣遊船，弗洛姆與卑爾根兩段景觀鐵道，盧恩與佛洛伊恩兩座登高纜車，七晚住在挪威，從船上仰望，再從山頂俯看。10 天，海南航空。3 段峽灣遊船：蓋倫格峽灣、納勒伊峽灣、哈丹格峽灣、2 段景觀鐵道：弗洛姆鐵道來回、沃斯到卑爾根、2 座登高纜車：盧恩空中纜車、佛…
 - [布期而遇 浪漫捷克 8 日](https://best-yin.github.io/gezhi-travel/tours/sh403-czech/)：華航來回直飛布拉格。一把溫泉壺，從瑪麗安斯基的冷泉喝到卡羅維瓦利的溫泉，走進四座城堡與皮爾森啤酒廠的地窖，住進克魯洛夫的河灣，最後在布拉格連住三晚。8 天，中華航空，規劃價 NT$69,800 起。4 座經典城堡：洛克特、克魯洛夫、赫盧波卡、布拉格城堡、3 座世界遺產城鎮：瑪麗安斯基、卡羅維瓦利、克魯洛夫、…
 - [美西四大國家公園 10 日遊](https://best-yin.github.io/gezhi-travel/tours/sh32/)：洛杉磯進、舊金山出，串起美西自然地景與城市體驗。。10 天，依團期確認，每人 NT$129,900 起。洛杉磯進、舊金山出、美西四大國家公園主題、拉斯維加斯 Sphere 球體秀
 - [飛越黃石 10 天](https://best-yin.github.io/gezhi-travel/tours/sh76/)：黃石、大堤頓、魔鬼塔與總統巨石，探索美國西部的壯闊自然。。10 天，依團期確認，每人 NT$168,000 起。黃石國家公園、大堤頓國家公園、魔鬼塔、總統巨石
@@ -22,9 +22,9 @@
 
 ## 旅遊地區
 
-- [歐洲旅遊團](https://best-yin.github.io/gezhi-travel/europe/)：沿著山、湖與老城的街道，慢慢讀懂歐洲。。格緻旅行社歐洲團體行程 6 條：義大利最美的一塊拼圖 多洛米蒂八天、山海挪威 三峽灣 10 日、布期而遇 浪漫捷克 8 日、國航假期 瑞士 8 日小資旅遊、國航 輕享英倫 8 天、土耳其風情畫 10 天
+- [歐洲旅遊團](https://best-yin.github.io/gezhi-travel/europe/)：沿著山、湖與老城的街道，慢慢讀懂歐洲。。格緻旅行社歐洲團體行程 6 條：義大利最美的一塊拼圖 多洛米蒂八天、仲峽之頁 挪威三峽灣 10 日、布期而遇 浪漫捷克 8 日、國航假期 瑞士 8 日小資旅遊、國航 輕享英倫 8 天、土耳其風情畫 10 天
 - [南歐旅遊團](https://best-yin.github.io/gezhi-travel/europe/eu-south/)：格緻旅行社南歐團體行程 2 條：義大利最美的一塊拼圖 多洛米蒂八天、土耳其風情畫 10 天
-- [北歐旅遊團](https://best-yin.github.io/gezhi-travel/europe/eu-north/)：格緻旅行社北歐團體行程 1 條：山海挪威 三峽灣 10 日
+- [北歐旅遊團](https://best-yin.github.io/gezhi-travel/europe/eu-north/)：格緻旅行社北歐團體行程 1 條：仲峽之頁 挪威三峽灣 10 日
 - [東歐旅遊團](https://best-yin.github.io/gezhi-travel/europe/eu-east/)：格緻旅行社東歐團體行程 1 條：布期而遇 浪漫捷克 8 日
 - [中歐旅遊團](https://best-yin.github.io/gezhi-travel/europe/eu-central/)：格緻旅行社中歐團體行程 1 條：國航假期 瑞士 8 日小資旅遊
 - [西歐旅遊團](https://best-yin.github.io/gezhi-travel/europe/eu-west/)：格緻旅行社西歐團體行程 1 條：國航 輕享英倫 8 天
@@ -41,10 +41,11 @@
 - [從舊金山出發，與世界相遇](https://best-yin.github.io/gezhi-travel/about/)：從舊金山出發，與世界相遇。格緻旅行社 S.H. Tours
 - [下一站，從一段對話開始](https://best-yin.github.io/gezhi-travel/contact/)：下一站，從一段對話開始。格緻旅行社 S.H. Tours
 - [安可幣](https://best-yin.github.io/gezhi-travel/encore/)：介紹朋友賺安可幣，1 幣抵 NT$1，連別家旅行社的團也能抵。跟團另外還能集章折團費，不限產品線，格緻的團都算。格緻旅行社 S.H. Tours
-- [延回續玩](https://best-yin.github.io/gezhi-travel/stay-on/)：跟完團還不想回來？格緻的每一團都可以延後回程：團體行程結束後，您留在當地繼續玩。格緻旅行社 S.H. Tours
+- [延回續玩](https://best-yin.github.io/gezhi-travel/stay-on/)：跟完團還不想回來？格緻的每一團都可以提出延回：團體行程結束後，您留在當地繼續玩。能不能延、差價多少，依航空公司機位、票價與改票條件確認。格緻旅行社 S.H. Tours
 - [旅人手記](https://best-yin.github.io/gezhi-travel/stories/)：回國後，把這趟旅程寫下來。參團旅客親筆寫的手記，刊在那一團的行程頁，刊出就送安可幣當稿費。格緻旅行社 S.H. Tours
 - [隱私權政策](https://best-yin.github.io/gezhi-travel/privacy/)：格緻旅行社收集哪些資料、用在哪裡、會交給誰，以及您可以怎麼要求查詢、更正與刪除。格緻旅行社 S.H. Tours
-- [Uncle B 歐洲大叔](https://best-yin.github.io/gezhi-travel/themes/uncle-b/)：Uncle B 歐洲大叔。山海挪威 三峽灣 10 日、布期而遇 浪漫捷克 8 日、國航假期 瑞士 8 日小資旅遊、國航 輕享英倫 8 天
+- [行程書下載](https://best-yin.github.io/gezhi-travel/brochures/)：每一團的完整行程書，下載成 PDF 帶著看，也可以直接傳給一起出發的朋友。格緻旅行社 S.H. Tours
+- [Uncle B 歐洲大叔](https://best-yin.github.io/gezhi-travel/themes/uncle-b/)：Uncle B 歐洲大叔。仲峽之頁 挪威三峽灣 10 日、布期而遇 浪漫捷克 8 日、國航假期 瑞士 8 日小資旅遊、國航 輕享英倫 8 天
 - [國航假期](https://best-yin.github.io/gezhi-travel/themes/airchina/)：國航假期。國航假期 瑞士 8 日小資旅遊、國航 輕享英倫 8 天
 - [當地參團](https://best-yin.github.io/gezhi-travel/themes/sic/)：當地參團。2026–2027 冬季阿拉斯加旅遊
 - [自由行](https://best-yin.github.io/gezhi-travel/themes/fit/)：自由行。

@@ -49,7 +49,7 @@ let fail = 0; const ck = (name, ok, extra) => { if (!ok) fail++; console.log((ok
   await pg.goto(root + 'tours/sh402-norway-fjords/', { waitUntil: 'load' }); await pg.waitForTimeout(1000);
   ck('直接開挪威', await pg.evaluate(() => !document.querySelector('[data-view="tour"]').hidden && /挪威/.test(document.querySelector('#tour-root h1').textContent)), await pg.title());
   const nt = await pg.evaluate(() => { const a = document.querySelector('.bb-notify'); return a ? a.getAttribute('href') : ''; });
-  ck('挪威：團期公布 LINE 通知我', /^https:\/\/line\.me\/R\/oaMessage\/%40109lwjgg\/\?/.test(nt) && decodeURIComponent(nt).includes('團期公布時請通知我：山海挪威'), decodeURIComponent(nt));
+  ck('挪威：團期公布 LINE 通知我', /^https:\/\/line\.me\/R\/oaMessage\/%40109lwjgg\/\?/.test(nt) && decodeURIComponent(nt).includes('團期公布時請通知我：仲峽之頁'), decodeURIComponent(nt));
   ck('挪威：Email 登記', await pg.evaluate(() => { const a = document.querySelector('.bb-hint a[href^="mailto:"]'); return !!a && /subject=/.test(a.href); }));
   ck('旅人手記區塊', await pg.evaluate(() => !!document.querySelector('#t-story .tstory-pay') && document.querySelectorAll('#t-story .tstory-pay li').length === 2));
   ck('行程專屬問答', await pg.evaluate(() => /這一團幾天/.test(document.querySelector('.tfaq .faq').textContent)));

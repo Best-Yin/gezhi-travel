@@ -13,7 +13,7 @@ const TODAY = new Date().toISOString().slice(0, 10);
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // 1. 複製樣式、程式、照片
-for (const d of ['css', 'js', 'img']) { fs.mkdirSync(OUT + d, { recursive: true }); for (const f of fs.readdirSync(SRC + d)) fs.copyFileSync(SRC + d + '/' + f, OUT + d + '/' + f); }
+for (const d of ['css', 'js', 'img', 'pdf'].filter(d => fs.existsSync(SRC + d))) { fs.mkdirSync(OUT + d, { recursive: true }); for (const f of fs.readdirSync(SRC + d)) fs.copyFileSync(SRC + d + '/' + f, OUT + d + '/' + f); }
 fs.writeFileSync(OUT + '.nojekyll', '');
 // 上一次建出來的頁面先清掉（行程下架後，舊網址不會留著）
 const MAN = OUT + '.gz-pages.json';
@@ -106,7 +106,7 @@ const server = http.createServer((req, res) => {
   fs.writeFileSync(OUT + 'robots.txt', `User-agent: *\nAllow: /\nDisallow: ${BASE}booking/\nDisallow: ${BASE}member/\nDisallow: ${BASE}_build/\n\nSitemap: ${ORIGIN}${BASE}sitemap.xml\n`);
   const sect = (name, test) => { const a = idx.filter(d => test(d.h)); return a.length ? `\n## ${name}\n\n` + a.map(d => `- [${d.title.split('｜')[0]}](${ORIGIN + BASE + d.path})：${d.desc}`).join('\n') + '\n' : ''; };
   fs.writeFileSync(OUT + 'llms.txt', `# 格緻旅行社 S.H. Tours\n\n> ${idx.find(d => d.h === 'home').desc}\n` +
-    sect('團體行程', h => /^tour-/.test(h)) + sect('旅遊地區', h => /^[ra]-/.test(h)) + sect('主題與服務', h => /^s-/.test(h) || ['themes', 'departures', 'encore', 'extend', 'stories', 'tenders', 'custom', 'about', 'contact', 'privacy'].includes(h)));
+    sect('團體行程', h => /^tour-/.test(h)) + sect('旅遊地區', h => /^[ra]-/.test(h)) + sect('主題與服務', h => /^s-/.test(h) || ['themes', 'departures', 'encore', 'extend', 'stories', 'brochures', 'tenders', 'custom', 'about', 'contact', 'privacy'].includes(h)));
   console.log('pages', done.length, 'indexed', idx.length, 'errors', errs.length, errs.slice(0, 3));
   console.log(done.filter(d => /^tour-40|^home$|^r-europe$|^a-eu-south$|^stories$/.test(d.h)).map(d => `${d.path || '(root)'} | ${d.view} | ${d.kb}KB | ${d.title} | ${d.desc}`).join('\n'));
   console.log('origin', ORIGIN, 'base', BASE, 'v', V);

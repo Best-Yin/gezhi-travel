@@ -20,8 +20,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Sans+TC:wght@300;400;500;700;900&family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/gezhi-travel/css/site.css?v=20261229174327">
-<link rel="stylesheet" href="/gezhi-travel/css/mag.css?v=20261229174327">
+<link rel="stylesheet" href="/gezhi-travel/css/site.css?v=20261230021722">
+<link rel="stylesheet" href="/gezhi-travel/css/mag.css?v=20261230021722">
 </head>
 <body>
 
@@ -104,7 +104,7 @@
       <nav class="gates" aria-label="網站各分頁入口">
         <a class="gate" href="#departures"><i>DEPARTURES</i><b>出團情報表</b><span>所有團期的日期、售價與成團狀態。</span><em>看團期</em></a>
         <a class="gate" href="#themes"><i>THEMES</i><b>主題旅遊</b><span>Uncle B、國家公園、賞楓、極光等主題與產品線。</span><em>看主題</em></a>
-        <a class="gate" href="#extend"><i>STAY ON</i><b>延回續玩</b><span>跟完團還不想回來？每一團都可以延後回程，留在當地繼續玩。</span><em>看怎麼延回</em></a>
+        <a class="gate" href="#extend"><i>STAY ON</i><b>延回續玩</b><span>跟完團還不想回來？每一團都可以提出延回，留在當地繼續玩。</span><em>看怎麼延回</em></a>
         <a class="gate" href="#member"><i>MEMBERS</i><b>會員中心</b><span>收藏行程、查報名紀錄與行前資料。</span><em>登入／加入</em></a>
         <a class="gate" href="#encore"><i>ENCORE COIN</i><b>安可幣</b><span>介紹一位朋友，您賺 3,000 安可幣，朋友賺 NT$3,000 現金。</span><em>看安可幣</em></a>
         <a class="gate" href="#custom"><i>TAILOR-MADE</i><b>客製包團</b><span>親友、企業與學校，依日期、人數與預算規劃。</span><em>提出需求</em></a>
@@ -485,7 +485,7 @@
 
 <!-- ============ 延回續玩 ============ -->
 <section class="view" data-view="extend" hidden>
-  <header class="lh"><div class="wrap lh-in"><p class="crumb"><a href="#home">首頁</a> › 延回續玩</p><p class="lh-en">Stay On</p><h1>延回續玩</h1><p class="lh-sub">跟完團還不想回來？格緻的每一團都可以延後回程：團體行程結束後，您留在當地繼續玩。</p></div></header>
+  <header class="lh"><div class="wrap lh-in"><p class="crumb"><a href="#home">首頁</a> › 延回續玩</p><p class="lh-en">Stay On</p><h1>延回續玩</h1><p class="lh-sub">跟完團還不想回來？格緻的每一團都可以提出延回：團體行程結束後，您留在當地繼續玩。能不能延、差價多少，依航空公司機位、票價與改票條件確認</p></div></header>
 
   <section class="sec wrap" aria-labelledby="h-ext-diff">
     <header class="sh"><p class="sh-en">The Difference</p><h2 id="h-ext-diff">團回來了，您可以不用一起回來</h2></header>
@@ -497,7 +497,7 @@
 
   <section class="ext-how" aria-labelledby="h-ext-how">
     <div class="wrap">
-      <header class="sh on-dark"><p class="sh-en">How It Works</p><h2 id="h-ext-how">怎麼延回</h2><p class="sh-side">每一團都可以，只要提早說。</p></header>
+      <header class="sh on-dark"><p class="sh-en">How It Works</p><h2 id="h-ext-how">怎麼延回</h2><p class="sh-side">每一團都可以提出，報名時先說，由專員向航空公司確認</p></header>
       <ol class="enc-steps">
         <li><b>報名時告訴我們</b>想多留幾天、想留在哪個城市，越早說越好安排。</li>
         <li><b>我們安排您的回程</b>延回的天數、回程班機與費用，由專員依您的日期另外報給您。</li>
@@ -630,6 +630,11 @@
   <div id="stories-root"></div>
 </section>
 
+<section class="view" data-view="brochures" hidden>
+  <header class="lh"><div class="wrap lh-in"><p class="crumb"><a href="#home">首頁</a> › 行程書下載</p><p class="lh-en">Brochures</p><h1>行程書下載</h1><p class="lh-sub">每一團的完整行程書，下載成 PDF 帶著看，也可以直接傳給一起出發的朋友</p></div></header>
+  <div id="brochures-root"></div>
+</section>
+
 <section class="view" data-view="privacy" hidden>
   <header class="lh"><div class="wrap lh-in"><p class="crumb"><a href="#home">首頁</a> › 隱私權政策</p><p class="lh-en">Privacy</p><h1>隱私權政策</h1><p class="lh-sub">格緻旅行社收集哪些資料、用在哪裡、會交給誰，以及您可以怎麼要求查詢、更正與刪除</p></div></header>
   <section class="sec wrap policy">
@@ -663,7 +668,7 @@
     <div class="ft-cols">
       <div><h3>旅遊地區</h3><p class="foot-links" data-foot="regions"></p></div>
       <div><h3><a href="#themes">主題・產品線</a></h3><p class="foot-links" data-foot="series"></p></div>
-      <div><h3>訂購服務</h3><p class="foot-links"><a href="#tours" data-reset>全部行程</a><a href="#departures">出團情報表</a><a href="#booking">線上報名與付款</a><a href="#member">會員中心</a><a href="#extend">延回續玩</a><a href="#encore">安可幣</a><a href="#stories">旅人手記</a><a href="#flights">機票採購／預訂</a><a href="#custom">客製包團</a></p></div>
+      <div><h3>訂購服務</h3><p class="foot-links"><a href="#tours" data-reset>全部行程</a><a href="#departures">出團情報表</a><a href="#booking">線上報名與付款</a><a href="#member">會員中心</a><a href="#extend">延回續玩</a><a href="#encore">安可幣</a><a href="#stories">旅人手記</a><a href="#brochures">行程書下載</a><a href="#flights">機票採購／預訂</a><a href="#custom">客製包團</a></p></div>
       <div><h3>團體專案</h3><p class="foot-links"><a href="#tenders">招標網</a><a href="#cases">合作過的單位</a><a href="#leader-link">團員專區・領隊通</a><a href="#about">關於格緻</a><a href="#contact">聯絡我們</a></p></div>
     </div>
   </div>
@@ -695,14 +700,15 @@
   <a class="float-b" href="#departures" aria-label="出團情報表"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span>出團表</span></a>
   <button class="float-b" type="button" id="to-top" aria-label="回到頁面最上方"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg><span>TOP</span></button>
 </div>
+<div class="zoom" id="zoom" hidden><button type="button" class="zoom-x" data-zoomx aria-label="關閉放大圖">關閉 ✕</button><div class="zoom-in"><img alt=""></div><p>可以用兩指放大，或左右上下拖曳</p></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 
 
 
 
-<script src="/gezhi-travel/js/data.js?v=20261229174327"></script>
-<script src="/gezhi-travel/js/app.js?v=20261229174327"></script>
-<script src="/gezhi-travel/js/admin.js?v=20261229174327"></script>
+<script src="/gezhi-travel/js/data.js?v=20261230021722"></script>
+<script src="/gezhi-travel/js/app.js?v=20261230021722"></script>
+<script src="/gezhi-travel/js/admin.js?v=20261230021722"></script>
 </body>
 </html>
