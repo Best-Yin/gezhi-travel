@@ -837,23 +837,30 @@
           more: [['cz-outlet-aerial.jpg', 'Fashion Arena 空拍']],
           brands: ['Nike', 'adidas', 'ASICS', 'BOSS', 'Tommy Hilfiger', 'Calvin Klein', 'ALPINE PRO', 'Samsonite', 'Bohemia Crystal & Porcelain'],
           p2: '想帶一份捷克紀念品回家，可以先去挑水晶杯，問問店員能否分件包裝，回飯店再慢慢整理行李',
-          fine: '地址 Zamenhofova 440, Praha 10 – Štěrboholy。店舖、品牌與優惠依現場公告為準，資料取自 Fashion Arena、VIA Outlets' },
-        { en: 'Dvořák Spa & Wellness', tag: '旅宿選讀 D2 卡羅維瓦利・1 晚', day: 2, img: 'cz-dvorak.jpg', cap: 'Dvořák Spa & Wellness',
-          h: '沿著特普拉河，散步回飯店', sub: '四星級 Superior　高級房 15 m²（約 4.5 坪）　Google 4.3 / 5', p: '飯店就在特普拉河畔，散步可到溫泉迴廊。面向中庭的高級房備有浴袍與拖鞋。館內設室內泳池、芬蘭桑拿及蒸氣室，另有需預約的水療服務',
-          more: [['cz-dvorak-pool.jpg', '館內泳池'], ['cz-dvorak-room.jpg', '高級房示意']],
-          fine: 'Nová Louka 11, Karlovy Vary。預計入住本館或同級。泳池開放時間、泡湯及療程費用待確認。客房照片及面積為房型示例，實際依分房。評分查閱於 2026.12.19' },
-        { en: 'Bellevue Hotel Český Krumlov', tag: '旅宿選讀 D3 克魯洛夫・1 晚', day: 3, img: 'cz-bellevue.jpg', cap: 'Bellevue Hotel Český Krumlov',
-          h: '今晚就住在城堡腳下', sub: '四星級　高級房 14–18 m²（約 4.2–5.4 坪）　Google 4.3 / 5', p: '住在城堡附近的拉特朗街，散步經過老城廣場，再過理髮師橋就能回飯店。客房分布在不同棟的歷史建築裡，格局各異，有的臨街，有的望向中庭',
-          more: [['cz-bellevue-room.jpg', '客房示意']],
-          fine: 'Latrán 77, Český Krumlov。預計入住本館或同級飯店。行李接駁依出發前通知。客房照片及面積為房型示例，實際依分房。評分查閱於 2026.12.19' },
-        { en: 'Clarion Congress Hotel Prague', tag: '旅宿選讀 D4–D6 布拉格第 9 區・候選 A', day: 4, img: 'cz-clarion.jpg', cap: 'Clarion Congress Hotel Prague',
-          h: '搭地鐵回來，順路逛商場', sub: '四星級　標準雙人房 21 m²（約 6.4 坪）　Google 4.6 / 5', p: '飯店與 Fénix 購物中心相連，可直通地鐵 B 線 Vysočanská 站。自由活動日搭地鐵進城，回程順路逛逛商場，買點水果和零食再上樓',
-          more: [['cz-clarion-room.jpg', '客房示意']],
-          fine: 'Freyova 33, Praha 9 – Vysočany。布拉格兩家候選飯店擇一連住 3 晚，以實際訂房為準。客房照片及面積為房型示例，實際依分房。評分查閱於 2026.12.19' },
-        { en: 'NH Prague City', tag: '旅宿選讀 D4–D6 布拉格第 5 區・候選 B', day: 4, img: 'cz-nh.jpg', cap: 'NH Prague City',
-          h: '在安德爾站附近喝杯咖啡', sub: '四星級　標準房 25 m²（約 7.6 坪）　Google 4.3 / 5', p: '從飯店步行約 10 分鐘可到 Anděl 地鐵站。附近有咖啡館和餐廳，適合自由活動日慢慢逛。標準房有一大床或兩小床的配置，方便攤開行李整理戰利品',
-          more: [['cz-nh-room.jpg', '客房示意']],
-          fine: 'Mozartova 261/1, Praha 5 – Smíchov。布拉格兩家候選飯店擇一連住 3 晚，以實際訂房為準。客房照片及面積為房型示例，實際依分房。評分查閱於 2026.12.19' }
+          fine: '地址 Zamenhofova 440, Praha 10 – Štěrboholy。店舖、品牌與優惠依現場公告為準，資料取自 Fashion Arena、VIA Outlets' }
+      ],
+      /* 飯店住宿介紹：一個停留點一張卡；同一城市有兩家候選就寫成「A 或 B」。照片取自各飯店官方網站，已裁成 3:2 */
+      hotelNote: '預計入住以下飯店或同級，以實際訂房為準。照片取自各飯店官方網站',
+      hotels: [
+        { when: 'D2', nights: '1 晚', city: '卡羅維瓦利', day: 2, opts: [
+          { name: 'Dvořák Spa & Wellness', star: '四星級 Superior', room: '高級房 15 m²（約 4.5 坪）', rate: 'Google 4.3 / 5',
+            h: '沿著特普拉河，散步回飯店', p: '飯店就在特普拉河畔，散步可到溫泉迴廊。面向中庭的高級房備有浴袍與拖鞋。館內設室內泳池、芬蘭桑拿及蒸氣室，另有需預約的水療服務',
+            fine: 'Nová Louka 11, Karlovy Vary。預計入住本館或同級。泳池開放時間、泡湯及療程費用待確認。客房照片及面積為房型示例，實際依分房。評分查閱於 2026.12.19',
+            big: ['cz-h-dvorak-ext.jpg', '飯店門面，就在特普拉河畔'], pics: [['cz-h-dvorak-room.jpg', '高級房示意'], ['cz-h-dvorak-lobby.jpg', '大廳與櫃檯'], ['cz-h-dvorak-rest.jpg', '餐廳'], ['cz-h-dvorak-pool.jpg', '室內泳池']] } ] },
+        { when: 'D3', nights: '1 晚', city: '克魯洛夫', day: 3, opts: [
+          { name: 'Bellevue Hotel Český Krumlov', star: '四星級', room: '高級房 14–18 m²（約 4.2–5.4 坪）', rate: 'Google 4.3 / 5',
+            h: '今晚就住在城堡腳下', p: '住在城堡附近的拉特朗街，散步經過老城廣場，再過理髮師橋就能回飯店。客房分布在不同棟的歷史建築裡，格局各異，有的臨街，有的望向中庭',
+            fine: 'Latrán 77, Český Krumlov。預計入住本館或同級飯店。行李接駁依出發前通知。客房照片及面積為房型示例，實際依分房。評分查閱於 2026.12.19',
+            big: ['cz-h-bellevue-ext.jpg', '飯店門面'], pics: [['cz-h-bellevue-room.jpg', '高級房示意'], ['cz-h-bellevue-breakfast.jpg', '早餐檯'], ['cz-h-bellevue-rest.jpg', '餐廳'], ['cz-h-bellevue-yard.jpg', '中庭座位']] } ] },
+        { when: 'D4–D6', nights: '連住 3 晚', city: '布拉格', day: 4, pick: '兩家擇一連住 3 晚，以實際訂房為準', opts: [
+          { name: 'Clarion Congress Hotel Prague', area: '布拉格第 9 區', star: '四星級', room: '標準雙人房 21 m²（約 6.4 坪）', rate: 'Google 4.6 / 5',
+            h: '搭地鐵回來，順路逛商場', p: '飯店與 Fénix 購物中心相連，可直通地鐵 B 線 Vysočanská 站。自由活動日搭地鐵進城，回程順路逛逛商場，買點水果和零食再上樓',
+            fine: 'Freyova 33, Praha 9 – Vysočany。布拉格兩家候選飯店擇一連住 3 晚，以實際訂房為準。客房照片及面積為房型示例，實際依分房。評分查閱於 2026.12.19',
+            big: ['cz-h-clarion-ext.jpg', '飯店外觀'], pics: [['cz-h-clarion-room.jpg', '標準雙床房示意'], ['cz-h-clarion-lobby.jpg', '接待櫃檯'], ['cz-h-clarion-breakfast.jpg', '早餐檯'], ['cz-h-clarion-rest.jpg', '餐廳']] },
+          { name: 'NH Prague City', area: '布拉格第 5 區', star: '四星級', room: '標準房 25 m²（約 7.6 坪）', rate: 'Google 4.3 / 5',
+            h: '在安德爾站附近喝杯咖啡', p: '從飯店步行約 10 分鐘可到 Anděl 地鐵站。附近有咖啡館和餐廳，適合自由活動日慢慢逛。標準房有一大床或兩小床的配置，方便攤開行李整理戰利品',
+            fine: 'Mozartova 261/1, Praha 5 – Smíchov。布拉格兩家候選飯店擇一連住 3 晚，以實際訂房為準。客房照片及面積為房型示例，實際依分房。評分查閱於 2026.12.19',
+            big: ['cz-h-nh-ext.jpg', '飯店入口'], pics: [['cz-h-nh-room.jpg', '客房示意'], ['cz-h-nh-lobby.jpg', '接待櫃檯'], ['cz-h-nh-rest.jpg', '餐廳'], ['cz-h-nh-aerial.jpg', '建築外觀']] } ] }
       ],
       days: [
         { wk: '週六', places: '桃園 — 布拉格', short: '桃園直飛布拉格', title: '週六出發，華航直飛布拉格', hero: 'cz-plane.jpg',

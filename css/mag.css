@@ -1649,3 +1649,56 @@ html[data-view="tour"] .float .float-b:not(.is-line):not(#to-top) { display: non
 
 .bb-pdf { display: block; margin: 10px 0 2px; text-align: center; font-size: 14.5px; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
 .bb-pdf:hover { color: var(--gold-deep); }
+
+/* ============ 飯店住宿介紹（2026-12-31）：自成一區；每家一張大圖加三到四張小圖，都是 3:2，不切門面 ============ */
+.mgh { padding-block: clamp(48px, 6vw, 88px); background: var(--warm) var(--tx-emboss); }
+.mgh-sum { display: grid; gap: 0; margin: 0 0 clamp(26px, 3vw, 40px); padding: 0; list-style: none; border-top: 1px solid var(--navy); }
+.mgh-sum button { display: grid; grid-template-columns: 76px 96px 110px minmax(0, 1fr) auto; gap: 14px; align-items: baseline; width: 100%; padding: 13px 4px; background: none; border: 0; border-bottom: 1px solid var(--line); font: inherit; text-align: left; color: var(--ink); cursor: pointer; }
+.mgh-sum button:hover { background: rgba(255,255,255,.6); }
+.mgh-sum b { font: 600 17px var(--f-num); letter-spacing: .06em; color: var(--red); }
+.mgh-sum i { font-style: normal; font-size: 14.5px; color: var(--muted); }
+.mgh-sum span { font: 600 17px var(--f-display); letter-spacing: .08em; color: var(--navy); }
+.mgh-sum strong { font-weight: 500; font-size: 16.5px; color: var(--navy); }
+.mgh-sum strong em, .mgh-c h3 em { font-style: normal; margin: 0 .35em; padding: 1px 9px; background: var(--red); color: #fff; font: 500 13px var(--f-body); letter-spacing: .1em; border-radius: 99px; vertical-align: .15em; }
+.mgh-sum small, .mgh-c h3 small { margin-left: .6em; font: 400 14px var(--f-body); color: var(--muted); letter-spacing: .06em; }
+.mgh-sum u { text-decoration: none; font-size: 14px; color: var(--gold-deep); letter-spacing: .1em; }
+.mgh-c { margin-top: 26px; padding: clamp(18px, 2.4vw, 32px); background: #fff; border: 1px solid var(--line); border-radius: var(--leaf-m) 0; box-shadow: 0 18px 44px rgba(15,33,64,.08); scroll-margin-top: 150px; }
+.mgh-hd { position: relative; margin-bottom: 18px; padding-right: 150px; }
+.mgh-n { margin: 0 0 4px; font-size: 14.5px; letter-spacing: .12em; color: var(--muted); max-width: none; }
+.mgh-n b { margin-right: 10px; font: 600 16px var(--f-num); color: var(--red); }
+.mgh-c h3 { margin: 0; font: 500 clamp(22px, 2.3vw, 30px)/1.4 var(--f-display); letter-spacing: .04em; color: var(--navy); }
+.mgh-pick { margin: 6px 0 0; font-size: 15px; color: var(--gold-deep); max-width: none; }
+.mgh-day { position: absolute; right: 0; top: 4px; padding: 7px 16px; background: none; border: 1px solid var(--gold-deep); border-radius: 99px; font: inherit; font-size: 13.5px; letter-spacing: .1em; color: var(--gold-deep); cursor: pointer; }
+.mgh-day:hover { background: var(--warm); }
+.mgh-tabs { display: flex; gap: 8px; margin: 0 0 14px; }
+.mgh-tabs button { flex: 1 1 0; padding: 11px 14px; background: var(--warm); border: 1px solid var(--line); border-radius: 0 12px 0 12px; font: inherit; font-size: 15.5px; color: var(--navy); cursor: pointer; }
+.mgh-tabs button b { margin-right: 10px; font: 600 17px var(--f-en); color: var(--gold-deep); }
+.mgh-tabs button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.mgh-tabs button.on b { color: #f0d79a; }
+.mgh-pics { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; }
+.mgh-pics figure { position: relative; margin: 0; overflow: hidden; aspect-ratio: 3 / 2; background: #e9e2d2; }
+.mgh-pics img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mgh-big { grid-row: span 2; aspect-ratio: auto !important; border-radius: var(--leaf-m) 0 0 0; }
+.mgh-pics.n3 { grid-template-columns: 1fr 1fr 1fr; } .mgh-pics.n3 .mgh-big { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 3 / 2 !important; }
+.mgh-sm:last-child { border-radius: 0 0 var(--leaf-s) 0; }
+.mgh-pics figcaption { position: absolute; left: 0; bottom: 0; padding: 4px 12px; background: rgba(10,23,48,.72); color: #fff; font-size: 13px; letter-spacing: .08em; }
+.mgh-t { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); gap: 18px 40px; margin-top: 20px; }
+.mgh-name { margin: 0 0 4px; font: italic 500 18px var(--f-en); color: var(--gold-deep); max-width: none; }
+.mgh-name i { margin-left: 12px; font: normal 400 13.5px var(--f-body); letter-spacing: .1em; color: var(--muted); }
+.mgh-t h4 { margin: 0 0 8px; font: 500 22px/1.45 var(--f-display); letter-spacing: .06em; color: var(--navy); }
+.mgh-txt { margin: 0; font-size: 16.5px; line-height: 1.8; color: #333d52; max-width: none; }
+.mgh-spec { margin: 0; align-self: start; border-top: 1px solid var(--navy); }
+.mgh-spec div { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.mgh-spec dt { font-size: 12.5px; letter-spacing: .18em; color: var(--red); padding-top: 3px; }
+.mgh-spec dd { margin: 0; font-size: 15.5px; color: var(--ink); }
+.mgh-fine { margin: 14px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--muted); max-width: none; }
+@media (max-width: 900px) {
+  .mgh-sum button { grid-template-columns: auto auto minmax(0, 1fr); gap: 4px 12px; }
+  .mgh-sum strong { grid-column: 1 / -1; } .mgh-sum u { grid-column: 1 / -1; }
+  .mgh-hd { padding-right: 0; } .mgh-day { position: static; margin-top: 10px; }
+  .mgh-tabs button { padding: 9px 8px; font-size: 14px; } .mgh-tabs button b { display: block; margin: 0; }
+  .mgh-pics, .mgh-pics.n3 { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .mgh-big { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 3 / 2 !important; }
+  .mgh-pics figcaption { font-size: 12px; padding: 3px 9px; }
+  .mgh-t { grid-template-columns: 1fr; }
+}

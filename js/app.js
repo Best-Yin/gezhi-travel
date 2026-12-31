@@ -597,8 +597,24 @@
     fitAll();
     if (scroll) { var top = $('#mgd-strip'); if (top) window.scrollTo({ top: top.getBoundingClientRect().top + window.pageYOffset - 150, behavior: 'smooth' }); }
   }
+  function mgHotels(m) {
+    var hs = m.hotels || []; if (!hs.length) return '';
+    var names = function (h) { return h.opts.map(function (o) { return esc(o.name); }).join(' <em>或</em> '); };
+    var pic = function (x, cls) { return '<figure class="' + cls + '"><img src="' + imgSrc(x[0]) + '" alt="' + esc(x[1]) + '" loading="lazy"><figcaption>' + esc(x[1]) + '</figcaption></figure>'; };
+    return '<section class="mgh" id="t-hotel"><div class="wrap"><header class="sh"><p class="sh-en">Where You Stay</p><h2>飯店住宿介紹</h2><p class="sh-side">' + esc(m.hotelNote || '預計入住或同級，以實際訂房為準') + '</p></header>' +
+      '<ul class="mgh-sum">' + hs.map(function (h, i) { return '<li><button type="button" data-scroll="mgh-' + i + '"><b>' + esc(h.when) + '</b><i>' + esc(h.nights) + '</i><span>' + esc(h.city) + '</span><strong>' + names(h) + (h.opts.length > 1 ? '' : ' <small>或同級</small>') + '</strong><u>' + esc(h.opts[0].star.split(' ')[0]) + '</u></button></li>'; }).join('') + '</ul>' +
+      hs.map(function (h, i) { var two = h.opts.length > 1;
+        return '<article class="mgh-c" id="mgh-' + i + '"><header class="mgh-hd"><p class="mgh-n"><b>' + esc(h.when) + '</b>' + esc(h.city) + '・' + esc(h.nights) + '</p><h3>' + names(h) + (two ? '' : '<small>或同級</small>') + '</h3>' + (h.pick ? '<p class="mgh-pick">' + esc(h.pick) + '</p>' : '') +
+          '<button type="button" class="mgh-day" data-mgday="' + h.day + '">DAY ' + pad(h.day) + ' 行程 ↗</button></header>' +
+          (two ? '<div class="mgh-tabs" role="group" aria-label="候選飯店">' + h.opts.map(function (o, j) { return '<button type="button" data-mgh="' + i + '-' + j + '"' + (j ? '' : ' class="on"') + '><b>' + 'ABCD'.charAt(j) + '</b>' + esc(o.name) + '</button>'; }).join('') + '</div>' : '') +
+          h.opts.map(function (o, j) { return '<div class="mgh-p" data-mghp="' + i + '-' + j + '"' + (j ? ' hidden' : '') + '><div class="mgh-pics n' + o.pics.length + '">' + pic(o.big, 'mgh-big') + o.pics.map(function (x) { return pic(x, 'mgh-sm'); }).join('') + '</div>' +
+            '<div class="mgh-t"><div><p class="mgh-name">' + esc(o.name) + (o.area ? '<i>' + esc(o.area) + '</i>' : '') + '</p><h4>' + mgH(o.h) + '</h4><p class="mgh-txt">' + esc(o.p) + '</p></div>' +
+            '<dl class="mgh-spec"><div><dt>等級</dt><dd>' + esc(o.star) + '</dd></div><div><dt>房型</dt><dd>' + esc(o.room) + '</dd></div><div><dt>評分</dt><dd>' + esc(o.rate) + '</dd></div></dl></div>' +
+            '<p class="mgh-fine">' + esc(o.fine) + '</p></div>'; }).join('') + '</article>'; }).join('') + '</div></section>';
+  }
+  function mgHotelTab(k) { var i = k.split('-')[0]; $$('[data-mgh^="' + i + '-"]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mgh') === k); }); $$('[data-mghp^="' + i + '-"]').forEach(function (d) { d.hidden = d.getAttribute('data-mghp') !== k; }); }
   function mgTable(m) {
-    return '<div class="mgs-two">' + m.stays.map(function (s) { return '<div><p class="mgs-n"><b>' + esc(s[0]) + '</b><i>晚</i><span>' + esc(s[1]) + '</span></p><p class="mgs-tag">' + esc(s[2]) + '</p><p class="mgs-p">' + esc(s[3]) + '</p></div>'; }).join('') + '</div>' +
+    return (m.hotels ? '' : '<div class="mgs-two">' + m.stays.map(function (s) { return '<div><p class="mgs-n"><b>' + esc(s[0]) + '</b><i>晚</i><span>' + esc(s[1]) + '</span></p><p class="mgs-tag">' + esc(s[2]) + '</p><p class="mgs-p">' + esc(s[3]) + '</p></div>'; }).join('') + '</div>') +
       '<h3>特色餐桌</h3><ul class="mgt">' + m.table.items.map(function (x) {
         return '<li>' + (x[4] ? '<span class="mgt-img">' + frame(x[4], x[1], '', x[1] + (m.table.alt || '（AI 示意）')) + '</span>' : '<span class="mgt-img is-none" aria-hidden="true">' + esc(x[0].split(' ')[0]) + '</span>') +
           '<div><p class="mgt-tag">' + esc(x[0]) + '</p><p class="mgt-h">' + esc(x[1]) + '<i>' + esc(x[2]) + '</i></p><p class="mgt-p">' + esc(x[3]) + '</p></div></li>';
@@ -627,7 +643,7 @@
       '<dl class="th-facts"><div><dt>行程代碼</dt><dd class="num">' + code(t) + '</dd></div><div><dt>旅遊天數</dt><dd>' + daysText(t) + '</dd></div><div><dt>航空公司</dt><dd>' + esc(t.airline) + '</dd></div>' +
       '<div><dt>最近出發</dt><dd>' + (nd ? slash(nd.date) + '（' + parts(nd.date).w + '）' : '洽詢專員') + '</dd></div><div class="is-price"><dt>每人售價</dt><dd>' + (p === null ? '洽詢專員' : '<span class="num">' + money(p) + '</span> 起') + '</dd></div></dl></div></header>';
 
-    var bar = '<div class="tb" id="tb"><div class="wrap tb-in"><a class="tb-back" href="#l-' + l.line.key + '">← ' + esc(l.line.name) + '</a><div class="tb-tabs" role="group" aria-label="頁內導覽">' + (m ? '<button type="button" data-scroll="t-dates">團期售價</button><button type="button" data-scroll="t-feat">行程亮點</button><button type="button" data-scroll="t-hl">每日行程</button><button type="button" data-scroll="t-stay">餐食住宿</button><button type="button" data-scroll="t-book">常見問題</button></div>' :
+    var bar = '<div class="tb" id="tb"><div class="wrap tb-in"><a class="tb-back" href="#l-' + l.line.key + '">← ' + esc(l.line.name) + '</a><div class="tb-tabs" role="group" aria-label="頁內導覽">' + (m ? '<button type="button" data-scroll="t-dates">團期售價</button><button type="button" data-scroll="t-feat">行程亮點</button><button type="button" data-scroll="t-hl">每日行程</button>' + (m.hotels ? '<button type="button" data-scroll="t-hotel">飯店住宿</button><button type="button" data-scroll="t-stay">餐食</button>' : '<button type="button" data-scroll="t-stay">餐食住宿</button>') + '<button type="button" data-scroll="t-book">常見問題</button></div>' :
       '<button type="button" data-scroll="t-hl">設計理念</button>' + (it.length ? '<button type="button" data-scroll="t-days">每日行程</button><button type="button" data-scroll="t-stay">餐食住宿</button>' : '<button type="button" data-scroll="t-days">完整行程</button>') +
       (has ? '<button type="button" data-scroll="t-dates">出發日期</button>' : '') + '<button type="button" data-scroll="t-ext">延回續玩</button><button type="button" data-scroll="t-book">行前須知</button></div>') +
       '<div class="tb-act">' + favBtn(t, 'on-light') + (has ? '<button type="button" class="btn btn-red btn-sm" data-scroll="t-dates">選擇出發日</button>' : m ? quoteBtn(t, 'btn btn-red btn-sm') : '') + '</div></div></div>';
@@ -663,7 +679,7 @@
       '</div><div class="tfaq-cta"><p>還有其他問題？專員一對一回覆。</p><a class="btn btn-line" href="' + esc(GZ.links.line) + '" target="_blank" rel="noopener">LINE 諮詢</a>' + (has ? '' : ask) + '<a class="tfaq-tel num" href="tel:+886225420560">02-2542-0560</a></div></div></section>';
     var endBand = m ? '<section class="mg-end"><div class="wrap mg-end-in"><div><p class="sh-en">Take It With You</p><h2>把行程書帶走，或直接問專員</h2><p>' + (pdfOf(t) ? '完整行程書共 ' + pdfOf(t).pages + ' 頁，可以下載成 PDF，也可以傳給一起出發的朋友' : '這一團的行程書正在更新，可以先用 LINE 向專員索取') + '</p></div><p class="mg-end-act">' + lineBtn('btn btn-line', '我想詢問：' + t.title, 'LINE 詢問這一團', 'ask') + pdfBtns(t, 'btn') + '</p></div></section>' : '';
     /* 有行程書的團（商品頁排法）：首屏 → 團期與售價 → 幾大賣點 → 路線圖與每日行程 → 餐食住宿 → 常見問題 → 延回 → 行程書與 LINE */
-    $('#tour-root').innerHTML = hero + bar + (m ? dates + mgFeats(m) + mgOverview(t, m) + mgDaysSec(m) + stay + faqSec + extBand :
+    $('#tour-root').innerHTML = hero + bar + (m ? dates + mgFeats(m) + mgOverview(t, m) + mgDaysSec(m) + mgHotels(m) + stay + faqSec + extBand :
       idea +
       '<section class="tdays" id="t-days"><div class="wrap"><header class="sh"><p class="sh-en">Day by Day</p><h2>' + (it.length ? '每日行程' : '完整行程') + (t.demoItinerary ? '<span class="demo-chip">示範行程</span>' : '') + '</h2><p class="sh-side">' + (it.length ? '共 ' + it.length + ' 天。每一天的路線、餐食與住宿都寫在這裡。' : '') + '</p></header>' +
       (t.note ? '<p class="note">' + esc(t.note) + '</p>' : '') + days + '<div class="btn-row">' + docs + '</div>' +
@@ -1541,6 +1557,7 @@
       if (e.target.closest('.hd-book, .nav-cta a[href="#booking"], .nav-cta a[data-h="booking"]') && CUR_TOUR && deps(CUR_TOUR).length) { S.bk.tour = CUR_TOUR.id; S.bk.date = selected(CUR_TOUR); S.bk.done = null; }
       var fb = e.target.closest('[data-fav]'); if (fb) { e.preventDefault(); toggleFav(fb.getAttribute('data-fav')); return; }
       var mt = e.target.closest('[data-mtab]'); if (mt) { S.mtab = mt.getAttribute('data-mtab'); if (document.documentElement.getAttribute('data-view') === 'member') { if (mt.tagName === 'A') e.preventDefault(); renderMember(); } }
+      var mhb = e.target.closest('[data-mgh]'); if (mhb) { mgHotelTab(mhb.getAttribute('data-mgh')); return; }
       var mf = e.target.closest('[data-mgfeat]'); if (mf) { mgFeatOpen(mf.getAttribute('data-mgfeat')); return; }
       var sp = e.target.closest('[data-sharepdf]'); if (sp) { sharePdf(sp.getAttribute('data-sharepdf')); return; }
       var zm = e.target.closest('[data-zoom]'); if (zm) { zoomOpen(zm.getAttribute('data-zoom')); return; }
